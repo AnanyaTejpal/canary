@@ -221,3 +221,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- secure-review-agent ---
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+traces/*
+!traces/.gitkeep
+# The upstream Python template ignores lib/; dataset cases legitimately use lib/ folders.
+!evals/datasets/code/*/lib/

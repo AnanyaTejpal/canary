@@ -1,0 +1,54 @@
+# Model selection and pricing. Code never hardcodes a model id or a price;
+# everything comes from here (or from the env overrides in .env.example).
+#
+# Prices: USD per million tokens, copied from
+#   https://platform.claude.com/docs/en/about-claude/pricing
+# on 2026-12-13. Re-check before publishing numbers; prices change.
+
+[models]
+# Main reviewer model. Override per run with --model or SRA_MODEL.
+default = "claude-opus-5-5"
+# Cheap tier used by routing.py for "easy" files and by screen.py.
+cheap = "claude-haiku-5-5"
+
+[request]
+max_tokens = 16000          # non-streaming ceiling; also the worst case the budget guard plans for
+effort = "medium"           # low | medium | high | xhigh | max (Opus 5.5 defaults to medium; set explicitly)
+timeout_s = 120.0           # per HTTP attempt
+max_retries = 3             # SDK-level retries (429, 5xx, connection errors) with backoff
+# Server-side refusal fallback (beta). Security content can trip the cyber
+# classifier; with this on, a declined request is re-run on a fallback model
+# inside the same call instead of returning nothing. Only sent to models
+# listed with supports_fallbacks = true.
+fallbacks = "default"
+
+[budget]
+per_run_usd = 2.00          # hard cap per run; the guard aborts before a call that could exceed it
+
+[pricing."claude-opus-5-5"]
+input = 4.00
+output = 20.00
+cache_write_5m = 5.00
+cache_read = 0.20
+supports_fallbacks = true
+
+[pricing."claude-sonnet-5-5"]
+input = 2.00
+output = 10.00
+cache_write_5m = 2.50
+cache_read = 0.10
+supports_fallbacks = true
+
+[pricing."claude-haiku-5-5"]
+input = 0.10
+output = 0.50
+cache_write_5m = 0.125
+cache_read = 0.01
+supports_fallbacks = false
+# Haiku 5.5 is priced by prompt length: above this many prompt tokens
+# (input + cache reads + cache writes) the whole request uses the long_* prices.
+long_context_threshold = 100000
+long_input = 0.50
+long_output = 2.50
+long_cache_write_5m = 0.625
+long_cache_read = 0.05

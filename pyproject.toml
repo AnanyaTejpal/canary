@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "secure-review-agent"
+version = "0.1.0"
+description = "Anthropic agent patterns for security code review, evaluated against a baseline and attacked with prompt injection."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+# Exact pins: eval numbers must be reproducible, and an SDK minor bump can change behaviour.
+dependencies = [
+  "anthropic==2.20.0",
+  "pydantic==2.14.4",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.2.0",
+  "ruff==0.17.7",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "BLE", "S", "SIM", "RUF"]
+ignore = ["S101"]  # assert is fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106"]
