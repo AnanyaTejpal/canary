@@ -7,9 +7,9 @@ the Anthropic SDK, measured against a single well-prompted call on a labeled
 vulnerability dataset, then attacked with prompt injections hidden in the code it
 reviews.
 
-> **Status: Part 4 of 10.** Core and wrapper (Part 1); baseline, dataset, matcher,
-> metrics (Part 2); sandboxed tools, augmented loop, chaining with gates (Part 3);
-> risk-profile routing, sectioning and voting (Part 4). No results yet. Every number in this README will come from scripts in this repo.
+> **Status: Part 5 of 10.** Core and wrapper (1); baseline, dataset, matcher, metrics (2);
+> tools, augmented loop, chaining (3); routing, sectioning, voting (4);
+> orchestrator-workers on multi-file repos and evaluator-optimizer (5). No results yet. Every number in this README will come from scripts in this repo.
 
 ## Quickstart (Part 1)
 
@@ -24,6 +24,8 @@ make chaining CASE=py-seed-001 MODEL=claude-haiku-5-5   # summarize -> candidate
 make routing CASE=py-seed-005 MODEL=claude-haiku-5-5    # classify risk profile, specialist reviewer
 make sectioning CASE=py-seed-006 MODEL=claude-haiku-5-5 # one reviewer per vulnerability class
 make voting CASE=py-seed-006 MODEL=claude-haiku-5-5     # 3 framings, keep findings with >= 2 votes
+make orchestrator CASE=py-repo-001 MODEL=claude-haiku-5-5 # plan from repo map, parallel workers, merge
+make evaluator CASE=py-clean-001 MODEL=claude-haiku-5-5  # propose, challenge each finding, revise or drop
 ```
 
 ## Layout
@@ -44,6 +46,8 @@ src/secure_review/
   patterns/chaining.py    3-step chain with gates and early exit
   patterns/routing.py     risk-profile classifier (cheap model) -> specialist prompt, cheap model for easy files
   patterns/parallel.py    sectioning (8 vulnerability classes) and voting (N framings, threshold)
+  patterns/orchestrator.py  repo map -> planner -> parallel workers -> merge
+  patterns/evaluator.py   generator proposes, evaluator confirms / revises / rejects each finding
 data/cwe_summaries.json   local CWE catalogue for lookup_cwe (own summaries)
   patterns/ defense/ langgraph_port/   (Parts 2 to 9)
 evals/datasets/code/      reviewed code, one dir per case (no answers in here)

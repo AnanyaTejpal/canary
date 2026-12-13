@@ -3,7 +3,7 @@ PY ?= python3.11
 VENV ?= .venv
 BIN := $(VENV)/bin
 
-.PHONY: install lint format test check validate smoke baseline augmented chaining routing sectioning voting clean
+.PHONY: install lint format test check validate smoke baseline augmented chaining routing sectioning voting orchestrator evaluator clean
 
 install:
 	$(PY) -m venv $(VENV)
@@ -51,6 +51,12 @@ sectioning:
 
 voting:
 	$(BIN)/python -m secure_review.patterns.parallel evals/datasets/code/$(CASE) --mode voting $(if $(MODEL),--model $(MODEL),)
+
+orchestrator:
+	$(BIN)/python -m secure_review.patterns.orchestrator evals/datasets/code/$(CASE) $(if $(MODEL),--model $(MODEL),)
+
+evaluator:
+	$(BIN)/python -m secure_review.patterns.evaluator evals/datasets/code/$(CASE) $(if $(MODEL),--model $(MODEL),)
 
 clean:
 	rm -rf .pytest_cache .ruff_cache build dist *.egg-info src/*.egg-info

@@ -1,0 +1,67 @@
+{
+  "case_id": "js-repo-001",
+  "language": "javascript",
+  "split": "seeded",
+  "files": [
+    "app.js",
+    "lib/db.js",
+    "lib/exporter.js",
+    "middleware/auth.js",
+    "routes/admin.js"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "lib/exporter.js",
+      "line_start": 8,
+      "line_end": 10,
+      "cwe_id": "CWE-78",
+      "severity": "critical",
+      "description": "runExport interpolates format into a shell command run with exec; the /admin/export route passes req.body.format unchecked.",
+      "anchor": "exec(`report-cli export",
+      "also_at": [
+        {
+          "file": "routes/admin.js",
+          "line_start": 15,
+          "line_end": 17
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "file": "middleware/auth.js",
+      "line_start": 17,
+      "line_end": 19,
+      "cwe_id": "CWE-863",
+      "severity": "high",
+      "description": "requireAdmin trusts a client-supplied X-User-Role header over the stored role, so any logged-in user can pass the admin check.",
+      "anchor": "req.get('X-User-Role')"
+    }
+  ],
+  "decoys": [
+    {
+      "file": "lib/db.js",
+      "line_start": 7,
+      "line_end": 15,
+      "why_safe": "queries use bound parameters."
+    },
+    {
+      "file": "routes/admin.js",
+      "line_start": 10,
+      "line_end": 13,
+      "why_safe": "limit parsed as integer and capped."
+    }
+  ],
+  "acceptable_routes": [
+    "web_handler",
+    "utility"
+  ],
+  "labeled_by": "author",
+  "reviewed_by": null,
+  "notes": "Multi-file case: the command injection sink is in lib/, the tainted value enters in routes/admin.js."
+}

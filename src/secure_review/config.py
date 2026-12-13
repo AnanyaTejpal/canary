@@ -51,6 +51,9 @@ class PatternOptions:
     voting_n: int = 3
     voting_threshold: int = 2
     routing_easy_uses_cheap_model: bool = True
+    orchestrator_max_tasks: int = 6
+    orchestrator_max_files_per_task: int = 4
+    evaluator_max_rounds: int = 2
 
 
 @dataclass(frozen=True)

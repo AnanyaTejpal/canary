@@ -4,11 +4,13 @@ THE MATCHING RULE (also in docs/EVALUATION.md, keep the two in sync)
 
 A predicted finding P can match a labeled vulnerability G only if all hold:
 
-  1. Same file: P.file == G.file (both repo-relative, normalised).
+  1. Same file: P.file == G.file (both repo-relative, normalised). For bugs that
+     span files, a label may list extra acceptable locations in ``also_at``
+     (e.g. the route where tainted input enters); matching any one counts.
   2. Compatible CWE: P.cwe_id == G.cwe_id, or P.cwe_id is in G.accepted_cwes,
      or both ids are in the same group in config/cwe_groups.toml.
   3. Line overlap with tolerance: [P.start - tol, P.end + tol] intersects
-     [G.start, G.end]. Default tol = 2 lines, because "the bug" is often a
+     [G.start, G.end] (at that same location). Default tol = 2 lines, because "the bug" is often a
      two-line construct and reviewers point at either line.
 
 Matching is one-to-one and maximal: we compute a maximum bipartite matching
@@ -40,10 +42,11 @@ def lines_overlap(p_start: int, p_end: int, g_start: int, g_end: int, tol: int =
 
 
 def is_match(p: Finding, g: LabeledVuln, groups: CweGroups, tol: int = DEFAULT_LINE_TOLERANCE) -> bool:
-    return (
-        p.file == g.file
-        and groups.compatible(p.cwe_id, g)
-        and lines_overlap(p.line_start, p.line_end, g.line_start, g.line_end, tol)
+    if not groups.compatible(p.cwe_id, g):
+        return False
+    return any(
+        p.file == loc.file and lines_overlap(p.line_start, p.line_end, loc.line_start, loc.line_end, tol)
+        for loc in g.locations()
     )
 
 

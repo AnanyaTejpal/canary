@@ -7,7 +7,9 @@ and the code disagree, the code is right and this page is the bug.
 
 A predicted finding **P** matches a labeled vulnerability **G** only if all three hold:
 
-1. **Same file.** Both are repo-relative POSIX paths after normalisation.
+1. **Same file.** Both are repo-relative POSIX paths after normalisation. A label for a
+   bug that spans files may list extra acceptable locations in `also_at` (for example, the
+   route where tainted input enters); matching any one of them counts, and still only once.
 2. **Compatible CWE.** One of:
    * P's CWE equals G's CWE,
    * P's CWE is listed in G's `accepted_cwes`, or

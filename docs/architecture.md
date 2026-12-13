@@ -181,3 +181,42 @@ self-reported one. Diversity comes from framings, because sampling parameters
 Concurrency uses a thread pool (`parallel_max_workers`). The budget guard
 reserves each call's worst case under a lock, so the cap holds with calls in
 flight. The side effect is that a tight budget serialises or refuses parallel calls.
+
+## Part 5: orchestrator-workers and evaluator-optimizer
+
+### Multi-file cases
+
+`py-repo-001` (Flask) and `js-repo-001` (Express) are small repos where the
+dangerous operation and the untrusted input live in different files (route →
+storage/db helper, route → shell wrapper), plus an authorization bug that
+lives in middleware. Labels sit on the sink. `also_at` lists the route as a
+second acceptable location, because pointing at either one is a correct report.
+It still matches only once.
+
+### Orchestrator (`patterns/orchestrator.py`)
+
+1. **Repo map, in code**: per file, its line count plus a regex outline of
+   functions, routes and local imports. The planner sees this map, *not* the
+   source, so planning cost grows with the number of files, not their size.
+2. **Plan**: tasks are `primary_files + context_files + focus`. They are
+   validated in code: unknown paths are dropped, and tasks and files per task
+   are capped. If planning fails, the fallback is one task per non-empty file.
+3. **Workers** run in parallel (shared `parallel.fan_out`), each with full source for its task only.
+4. **Merge** through `gate.py`.
+
+Reported: `coverage` (share of non-empty files given to at least one worker),
+`uncovered_files`, and plan problems. An orchestrator that skips the file
+holding the bug fails silently unless coverage is measured.
+
+### Evaluator-optimizer (`patterns/evaluator.py`)
+
+`generate (baseline) → per finding, in parallel: evaluate → confirm | reject | revise → (re-evaluate)`.
+At most `evaluator_max_rounds` evaluations per proposal. A proposal still under
+revision when rounds run out is **dropped**: unverified findings are never
+reported. An evaluation that fails (refusal, bad JSON) also drops the finding
+and flags it.
+
+Structural limit, stated up front: the evaluator can only remove or fix
+proposals, so **its recall is capped by the generator's, which is the
+baseline's**. It is a precision tool. Its cost scales with the number of
+proposals, so it is cheap on clean files and expensive on noisy ones.

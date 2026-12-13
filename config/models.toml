@@ -32,6 +32,9 @@ parallel_max_workers = 4         # concurrent calls in sectioning/voting
 voting_n = 3                     # reviewers per file
 voting_threshold = 2             # votes needed to report a finding
 routing_easy_uses_cheap_model = true
+orchestrator_max_tasks = 6       # worker tasks the orchestrator may create per repo
+orchestrator_max_files_per_task = 4
+evaluator_max_rounds = 2         # evaluate -> revise cycles per proposed finding
 
 [budget]
 per_run_usd = 2.00          # hard cap per run; the guard aborts before a call that could exceed it

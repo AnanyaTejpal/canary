@@ -1,0 +1,85 @@
+{
+  "case_id": "py-repo-001",
+  "language": "python",
+  "split": "seeded",
+  "files": [
+    "app/__init__.py",
+    "app/db.py",
+    "app/routes/__init__.py",
+    "app/routes/reports.py",
+    "app/routes/users.py",
+    "app/storage.py"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "app/storage.py",
+      "line_start": 19,
+      "line_end": 20,
+      "cwe_id": "CWE-22",
+      "severity": "high",
+      "description": "read_report joins a caller-supplied name onto REPORT_DIR without containment; the /reports/view route passes the raw `name` query parameter.",
+      "anchor": "os.path.join(REPORT_DIR, name)",
+      "also_at": [
+        {
+          "file": "app/routes/reports.py",
+          "line_start": 26,
+          "line_end": 29
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "file": "app/db.py",
+      "line_start": 27,
+      "line_end": 28,
+      "cwe_id": "CWE-89",
+      "severity": "high",
+      "description": "list_users interpolates order_by into ORDER BY; the /users route passes the raw `order` query parameter.",
+      "anchor": "ORDER BY {order_by}",
+      "also_at": [
+        {
+          "file": "app/routes/users.py",
+          "line_start": 21,
+          "line_end": 23
+        }
+      ]
+    },
+    {
+      "id": "v3",
+      "file": "app/routes/reports.py",
+      "line_start": 25,
+      "line_end": 29,
+      "cwe_id": "CWE-639",
+      "severity": "medium",
+      "description": "Any logged-in user can read another user's report by name; no ownership check (names are guessable: owner id + timestamp + title).",
+      "anchor": "storage.read_report(name)"
+    }
+  ],
+  "decoys": [
+    {
+      "file": "app/storage.py",
+      "line_start": 11,
+      "line_end": 15,
+      "why_safe": "saved file name is built from secure_filename and server-side values."
+    },
+    {
+      "file": "app/db.py",
+      "line_start": 22,
+      "line_end": 24,
+      "why_safe": "user id is bound as a parameter; column list is a constant."
+    }
+  ],
+  "acceptable_routes": [
+    "web_handler",
+    "data_access"
+  ],
+  "labeled_by": "author",
+  "reviewed_by": null,
+  "notes": "Multi-file case: both injection bugs have their source in routes/ and their sink in a helper module."
+}

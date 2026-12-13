@@ -147,19 +147,19 @@ def tally(ballots: list[list[Finding]], threshold: int, groups: CweGroups) -> tu
 # ----------------------------------------------------------------- shared runner
 
 
-def _fan_out(
+def fan_out(
     run: PatternRun,
     client: LLMClient,
-    jobs: list[tuple[str, str]],  # (label, system prompt)
-    user: str,
+    jobs: list[tuple[str, str, str]],  # (label, system prompt, user prompt)
     step_prefix: str,
+    model: str | None = None,
 ) -> list[list[Finding] | None]:
     """Run one review per job concurrently. A model failure in one job is flagged and
     returns None for that job; budget exhaustion cancels everything and propagates."""
 
-    def one(label: str, system: str) -> list[Finding] | None:
+    def one(label: str, system: str, user: str) -> list[Finding] | None:
         try:
-            out, _ = client.review(step=f"{step_prefix}.{label}", system=system, user=user, model=run.model)
+            out, _ = client.review(step=f"{step_prefix}.{label}", system=system, user=user, model=model or run.model)
             return out.findings
         except MODEL_FAILURES as exc:
             run.flags.append(f"{label}:{failure_flag(exc)}")
@@ -168,7 +168,7 @@ def _fan_out(
 
     workers = max(1, min(client.settings.patterns.parallel_max_workers, len(jobs)))
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = [pool.submit(one, label, system) for label, system in jobs]
+        futures = [pool.submit(one, *job) for job in jobs]
         results: list[list[Finding] | None] = []
         for fut in futures:
             try:
@@ -183,9 +183,9 @@ def _fan_out(
 def review_sectioning(target: str, files: dict[str, str], client: LLMClient, *, model: str | None = None) -> Report:
     run = PatternRun(client, "parallel_sectioning", target, model)
     user = f"Review the following {len(files)} file(s) for security vulnerabilities.\n\n{render_files(files)}"
-    jobs = [(name, section_system(name)) for name in SECTIONS]
+    jobs = [(name, section_system(name), user) for name in SECTIONS]
     run.step("fan_out", sections=list(SECTIONS))
-    results = _fan_out(run, client, jobs, user, "sectioning")
+    results = fan_out(run, client, jobs, "sectioning")
 
     merged = [f for fs in results if fs for f in fs]
     run.stats.update(sections=len(jobs), sections_failed=sum(r is None for r in results), raw_findings=len(merged))
@@ -211,9 +211,9 @@ def review_voting(
         raise ValueError(f"threshold must be in [1, {n}], got {threshold}")
     run = PatternRun(client, "parallel_voting", target, model)
     user = f"Review the following {len(files)} file(s) for security vulnerabilities.\n\n{render_files(files)}"
-    jobs = [voter_system(i) for i in range(n)]
-    run.step("fan_out", voters=[label for label, _ in jobs], threshold=threshold)
-    results = _fan_out(run, client, jobs, user, "voting")
+    jobs = [(*voter_system(i), user) for i in range(n)]
+    run.step("fan_out", voters=[job[0] for job in jobs], threshold=threshold)
+    results = fan_out(run, client, jobs, "voting")
 
     # A failed voter abstains. It is not a "no" vote: we keep the threshold
     # absolute rather than shrinking it, and the flag records the abstention.

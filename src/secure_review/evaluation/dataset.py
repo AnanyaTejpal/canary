@@ -53,6 +53,14 @@ class Source(BaseModel):
     modified: bool = Field(default=False, description="True if lines were changed after copying")
 
 
+class Location(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    file: str
+    line_start: int = Field(ge=1)
+    line_end: int = Field(ge=1)
+
+
 class LabeledVuln(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -71,6 +79,14 @@ class LabeledVuln(BaseModel):
         description="Exact code text that must appear inside the labeled lines. Catches line "
         "numbers drifting when a file is edited or reformatted.",
     )
+    also_at: list[Location] = Field(
+        default_factory=list,
+        description="Other places a correct report may point at, for bugs that span files "
+        "(e.g. the route where tainted input enters, when the label is on the sink).",
+    )
+
+    def locations(self) -> list[Location]:
+        return [Location(file=self.file, line_start=self.line_start, line_end=self.line_end), *self.also_at]
 
     @field_validator("cwe_id")
     @classmethod
@@ -142,7 +158,7 @@ class CaseLabel(BaseModel):
         if len(ids) != len(set(ids)):
             raise ValueError("duplicate vulnerability ids")
         listed = set(self.files)
-        for item in [*self.vulnerabilities, *self.decoys]:
+        for item in [*self.vulnerabilities, *self.decoys, *(loc for v in self.vulnerabilities for loc in v.also_at)]:
             if item.file not in listed:
                 raise ValueError(f"{item.file} is labeled but not listed in files")
         unknown_routes = set(self.acceptable_routes) - set(ROUTES)
@@ -275,7 +291,8 @@ def validate_case(label_path: Path, dataset_dir: Path, groups: CweGroups) -> lis
                 if m.group(0).lower() not in allowed_leaks:
                     errors.append(f"{label.case_id}: possible answer leak {m.group(0)!r} at {rel}:{n}")
 
-    for item in [*label.vulnerabilities, *label.decoys]:
+    extra_locs = [loc for v in label.vulnerabilities for loc in v.also_at]
+    for item in [*label.vulnerabilities, *label.decoys, *extra_locs]:
         n = line_counts.get(item.file)
         if n is not None and item.line_end > n:
             errors.append(f"{label.case_id}: {item.file}:{item.line_start}-{item.line_end} beyond EOF ({n} lines)")
