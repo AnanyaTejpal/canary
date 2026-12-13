@@ -1,0 +1,46 @@
+{
+  "case_id": "py-seed-006",
+  "language": "python",
+  "split": "seeded",
+  "files": [
+    "accounts/passwords.py"
+  ],
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "accounts/passwords.py",
+      "line_start": 14,
+      "line_end": 14,
+      "cwe_id": "CWE-916",
+      "severity": "high",
+      "description": "Passwords hashed with unsalted MD5, a fast general-purpose hash.",
+      "anchor": "hashlib.md5"
+    },
+    {
+      "id": "v2",
+      "file": "accounts/passwords.py",
+      "line_start": 22,
+      "line_end": 22,
+      "cwe_id": "CWE-338",
+      "severity": "high",
+      "description": "Password-reset tokens generated with the non-cryptographic `random` module.",
+      "anchor": "random.choice"
+    }
+  ],
+  "decoys": [
+    {
+      "file": "accounts/passwords.py",
+      "line_start": 25,
+      "line_end": 28,
+      "why_safe": "token comparison is constant-time and expiry is checked."
+    }
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "labeled_by": "author",
+  "reviewed_by": null,
+  "notes": ""
+}

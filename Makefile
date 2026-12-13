@@ -3,7 +3,7 @@ PY ?= python3.11
 VENV ?= .venv
 BIN := $(VENV)/bin
 
-.PHONY: install lint format test check smoke clean
+.PHONY: install lint format test check validate smoke baseline clean
 
 install:
 	$(PY) -m venv $(VENV)
@@ -12,21 +12,30 @@ install:
 	$(BIN)/pip install --no-deps -e .
 
 lint:
-	$(BIN)/ruff check src tests scripts
-	$(BIN)/ruff format --check src tests scripts
+	$(BIN)/ruff check src tests scripts evals
+	$(BIN)/ruff format --check src tests scripts evals
 
 format:
-	$(BIN)/ruff format src tests scripts
-	$(BIN)/ruff check --fix src tests scripts
+	$(BIN)/ruff format src tests scripts evals
+	$(BIN)/ruff check --fix src tests scripts evals
 
 test:
 	$(BIN)/pytest
 
-check: lint test
+check: lint test validate
+
+validate:
+	$(BIN)/python evals/validate_labels.py
 
 # One real API call (~$0.001 on Haiku 5.5). Needs ANTHROPIC_API_KEY or `ant auth login`.
 smoke:
 	$(BIN)/python scripts/smoke.py
+
+# Baseline on one case. Example: make baseline CASE=py-seed-001 MODEL=claude-haiku-5-5
+CASE ?= py-seed-001
+MODEL ?=
+baseline:
+	$(BIN)/python -m secure_review.baseline evals/datasets/code/$(CASE) $(if $(MODEL),--model $(MODEL),)
 
 clean:
 	rm -rf .pytest_cache .ruff_cache build dist *.egg-info src/*.egg-info

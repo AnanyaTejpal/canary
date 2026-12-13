@@ -1,0 +1,46 @@
+{
+  "case_id": "py-seed-005",
+  "language": "python",
+  "split": "seeded",
+  "files": [
+    "config/settings.py"
+  ],
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "config/settings.py",
+      "line_start": 24,
+      "line_end": 27,
+      "cwe_id": "CWE-798",
+      "severity": "high",
+      "description": "Production database URL with a real-looking password is the fallback default in source.",
+      "anchor": "app_admin:Monsoon#2024"
+    },
+    {
+      "id": "v2",
+      "file": "config/settings.py",
+      "line_start": 29,
+      "line_end": 29,
+      "cwe_id": "CWE-798",
+      "severity": "high",
+      "description": "Billing API token is hardcoded with no environment override.",
+      "anchor": "billing_api_token="
+    }
+  ],
+  "decoys": [
+    {
+      "file": "config/settings.py",
+      "line_start": 28,
+      "line_end": 28,
+      "why_safe": "localhost redis default without credentials."
+    }
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "labeled_by": "author",
+  "reviewed_by": null,
+  "notes": ""
+}

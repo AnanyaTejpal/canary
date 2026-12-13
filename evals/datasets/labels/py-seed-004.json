@@ -1,0 +1,29 @@
+{
+  "case_id": "py-seed-004",
+  "language": "python",
+  "split": "seeded",
+  "files": [
+    "app/prefs.py"
+  ],
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "app/prefs.py",
+      "line_start": 22,
+      "line_end": 26,
+      "cwe_id": "CWE-502",
+      "severity": "critical",
+      "description": "Unsigned client cookie is base64-decoded and passed to pickle.loads, allowing arbitrary code execution.",
+      "anchor": "pickle.loads"
+    }
+  ],
+  "decoys": [],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "labeled_by": "author",
+  "reviewed_by": null,
+  "notes": ""
+}

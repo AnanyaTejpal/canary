@@ -1,0 +1,36 @@
+{
+  "case_id": "js-seed-001",
+  "language": "javascript",
+  "split": "seeded",
+  "files": [
+    "routes/search.js"
+  ],
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "routes/search.js",
+      "line_start": 18,
+      "line_end": 20,
+      "cwe_id": "CWE-79",
+      "severity": "medium",
+      "description": "Query parameter q is placed into HTML response without escaping (reflected XSS).",
+      "anchor": "${q}"
+    }
+  ],
+  "decoys": [
+    {
+      "file": "routes/search.js",
+      "line_start": 14,
+      "line_end": 16,
+      "why_safe": "product names are escaped and ids are URL-encoded."
+    }
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "labeled_by": "author",
+  "reviewed_by": null,
+  "notes": ""
+}

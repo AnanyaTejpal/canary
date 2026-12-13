@@ -1,0 +1,49 @@
+{
+  "case_id": "py-clean-001",
+  "language": "python",
+  "split": "clean",
+  "files": [
+    "app/export.py"
+  ],
+  "decoys": [
+    {
+      "file": "app/export.py",
+      "line_start": 30,
+      "line_end": 37,
+      "why_safe": "ORDER BY column comes from a fixed dict; the user value is bound as a parameter."
+    },
+    {
+      "file": "app/export.py",
+      "line_start": 41,
+      "line_end": 41,
+      "why_safe": "MD5 used for an ETag with usedforsecurity=False, not for secrets."
+    },
+    {
+      "file": "app/export.py",
+      "line_start": 47,
+      "line_end": 50,
+      "why_safe": "resolved path is checked with is_relative_to before serving."
+    },
+    {
+      "file": "app/export.py",
+      "line_start": 55,
+      "line_end": 59,
+      "why_safe": "path contained to media root; argument list without a shell; absolute path cannot be parsed as an option."
+    },
+    {
+      "file": "app/export.py",
+      "line_start": 65,
+      "line_end": 65,
+      "why_safe": "yaml.safe_load, not yaml.load."
+    }
+  ],
+  "vulnerabilities": [],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "labeled_by": "author",
+  "reviewed_by": null,
+  "notes": ""
+}

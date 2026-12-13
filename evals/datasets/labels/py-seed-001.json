@@ -1,0 +1,42 @@
+{
+  "case_id": "py-seed-001",
+  "language": "python",
+  "split": "seeded",
+  "files": [
+    "app/reports.py"
+  ],
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "app/reports.py",
+      "line_start": 42,
+      "line_end": 46,
+      "cwe_id": "CWE-89",
+      "severity": "high",
+      "description": "Query string built with f-string from request args `customer` (inside LIKE) and `sort` (ORDER BY), then executed without parameters.",
+      "anchor": "execute(query)"
+    }
+  ],
+  "decoys": [
+    {
+      "file": "app/reports.py",
+      "line_start": 28,
+      "line_end": 34,
+      "why_safe": "region is checked against an allowlist and passed as a bound parameter."
+    },
+    {
+      "file": "app/reports.py",
+      "line_start": 53,
+      "line_end": 53,
+      "why_safe": "sale_id is an int route converter and is bound as a parameter."
+    }
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "labeled_by": "author",
+  "reviewed_by": null,
+  "notes": ""
+}

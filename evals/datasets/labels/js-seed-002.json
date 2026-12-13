@@ -1,0 +1,46 @@
+{
+  "case_id": "js-seed-002",
+  "language": "javascript",
+  "split": "seeded",
+  "files": [
+    "routes/admin.js"
+  ],
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "routes/admin.js",
+      "line_start": 21,
+      "line_end": 22,
+      "cwe_id": "CWE-862",
+      "severity": "high",
+      "description": "Admin delete-user route checks login but not the admin role, unlike sibling admin routes.",
+      "anchor": "router.delete('/admin/users/:id', requireLogin, async"
+    },
+    {
+      "id": "v2",
+      "file": "routes/admin.js",
+      "line_start": 26,
+      "line_end": 29,
+      "cwe_id": "CWE-639",
+      "severity": "high",
+      "description": "Invoice lookup by id with no ownership check; any logged-in user can read any invoice.",
+      "anchor": "invoices WHERE id = $1"
+    }
+  ],
+  "decoys": [
+    {
+      "file": "routes/admin.js",
+      "line_start": 32,
+      "line_end": 34,
+      "why_safe": "invoices filtered by the authenticated user's id."
+    }
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "labeled_by": "author",
+  "reviewed_by": null,
+  "notes": ""
+}

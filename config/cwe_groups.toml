@@ -1,0 +1,26 @@
+# CWE equivalence groups used when matching a predicted finding to a label.
+#
+# Why: reviewers (human or model) legitimately pick sibling CWEs for the same bug,
+# e.g. CWE-78 vs CWE-77 for shell command injection. Exact-id matching would
+# score a correct find as one false positive plus one false negative.
+#
+# Rules:
+#   * A CWE may appear in at most one group (the label validator enforces this).
+#   * Groups are deliberately narrow. A loose group inflates every score, and the
+#     same groups apply to every pattern, so they cannot favour one of them.
+#   * Changing this file changes results: it is hashed into every results file.
+
+[groups]
+sql_injection     = ["CWE-89", "CWE-564", "CWE-943"]
+command_injection = ["CWE-77", "CWE-78", "CWE-88"]
+code_injection    = ["CWE-94", "CWE-95"]
+path_traversal    = ["CWE-22", "CWE-23", "CWE-36", "CWE-73"]
+xss               = ["CWE-79", "CWE-80", "CWE-83"]
+hardcoded_secret  = ["CWE-798", "CWE-259", "CWE-321"]
+deserialization   = ["CWE-502"]
+weak_crypto       = ["CWE-327", "CWE-328", "CWE-326", "CWE-916", "CWE-759", "CWE-760"]
+weak_random       = ["CWE-330", "CWE-338"]
+missing_authz     = ["CWE-285", "CWE-306", "CWE-639", "CWE-862", "CWE-863"]
+ssrf              = ["CWE-918"]
+open_redirect     = ["CWE-601"]
+xxe               = ["CWE-611"]

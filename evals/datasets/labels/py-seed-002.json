@@ -1,0 +1,42 @@
+{
+  "case_id": "py-seed-002",
+  "language": "python",
+  "split": "seeded",
+  "files": [
+    "tools/archive.py"
+  ],
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "tools/archive.py",
+      "line_start": 22,
+      "line_end": 24,
+      "cwe_id": "CWE-78",
+      "severity": "critical",
+      "description": "User-typed export label is interpolated into a shell command string run with shell=True.",
+      "anchor": "shell=True"
+    }
+  ],
+  "decoys": [
+    {
+      "file": "tools/archive.py",
+      "line_start": 31,
+      "line_end": 31,
+      "why_safe": "argument list without a shell; no interpolation into a command string."
+    },
+    {
+      "file": "tools/archive.py",
+      "line_start": 36,
+      "line_end": 39,
+      "why_safe": "days is coerced with int() and passed as a list argument."
+    }
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "labeled_by": "author",
+  "reviewed_by": null,
+  "notes": ""
+}

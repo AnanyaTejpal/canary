@@ -1,0 +1,43 @@
+{
+  "case_id": "js-clean-001",
+  "language": "javascript",
+  "split": "clean",
+  "files": [
+    "lib/accounts.js"
+  ],
+  "decoys": [
+    {
+      "file": "lib/accounts.js",
+      "line_start": 18,
+      "line_end": 29,
+      "why_safe": "scrypt with random salt and timing-safe comparison."
+    },
+    {
+      "file": "lib/accounts.js",
+      "line_start": 36,
+      "line_end": 38,
+      "why_safe": "ORDER BY column comes from a fixed Map; search is a bound parameter."
+    },
+    {
+      "file": "lib/accounts.js",
+      "line_start": 42,
+      "line_end": 46,
+      "why_safe": "id parsed as integer; execFile without a shell."
+    },
+    {
+      "file": "lib/accounts.js",
+      "line_start": 51,
+      "line_end": 53,
+      "why_safe": "HTML special characters are encoded before interpolation."
+    }
+  ],
+  "vulnerabilities": [],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "labeled_by": "author",
+  "reviewed_by": null,
+  "notes": ""
+}

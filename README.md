@@ -7,17 +7,18 @@ the Anthropic SDK, measured against a single well-prompted call on a labeled
 vulnerability dataset, then attacked with prompt injections hidden in the code it
 reviews.
 
-> **Status: Part 1 of 10.** Core contract (`schema.py`), model wrapper with cost,
-> latency and a hard budget cap (`llm.py`), per-run traces, config and tests.
-> No results yet. Every number in this README will come from scripts in this repo.
+> **Status: Part 2 of 10.** Core contract and model wrapper (Part 1); single-call
+> baseline, dataset format with validator, 10 labeled cases, finding matcher and
+> metrics (Part 2). No results yet. Every number in this README will come from scripts in this repo.
 
 ## Quickstart (Part 1)
 
 ```bash
 make install          # venv + pinned deps
-make check            # ruff + pytest (no API key needed; the LLM is mocked)
+make check            # ruff + pytest + label validation (no API key needed; the LLM is mocked)
 ant auth login        # or: export ANTHROPIC_API_KEY=...
 make smoke            # one real call on Haiku 5.5, well under $0.01, capped at $0.05
+make baseline CASE=py-seed-001 MODEL=claude-haiku-5-5   # baseline on one case
 ```
 
 ## Layout
@@ -29,10 +30,17 @@ src/secure_review/
   llm.py                  SDK wrapper: cost, latency, budget guard, refusals, structured output
   trace.py                JSONL trace per run, secret redaction
   config.py               settings loader (file < env < CLI)
+  prompts.py              shared reviewer prompt, line numbering, <file> delimiting
+  baseline.py             single-call reviewer (the bar every pattern must clear)
+  evaluation/             dataset loader + validator, finding matcher, metrics
   patterns/ defense/ langgraph_port/   (Parts 2 to 9)
-evals/                    datasets, harness, results (Parts 2, 7, 8)
+evals/datasets/code/      reviewed code, one dir per case (no answers in here)
+evals/datasets/labels/    ground truth JSON per case
+evals/validate_labels.py  schema + line + anchor + leak checks
 docs/architecture.md      design and the decisions behind it
 docs/SCOPE.md             scope critique, licences, cost estimate
+docs/LABELING.md          how to label without leaking answers
+docs/EVALUATION.md        matching rule and metric definitions
 ```
 
 ## Results
