@@ -144,3 +144,40 @@ drops findings for unknown files, past EOF, on blank or comment-only lines, belo
 baseline. If chaining beats the baseline only on precision, the eval must show
 whether the gain comes from the chain or from the gate. Part 7 adds a
 `baseline+gate` ablation row for exactly this.
+
+## Part 4: routing and parallelization
+
+### Routing (`patterns/routing.py`)
+
+`classify (cheap model, effort low) → route + difficulty → specialist review`.
+Routes are **risk profiles** (`web_handler`, `data_access`, `config_secrets`,
+`crypto_auth`, `utility`, `low_risk`), defined in `prompts.ROUTES`. Language
+routing was rejected because the file extension already gives the language for
+free, so its misrouting rate would always be 0% and prove nothing.
+
+* Specialist prompt = full reviewer prompt + a focus paragraph. A misroute costs
+  focus, not coverage.
+* Easy files are reviewed on the cheap model (`routing_easy_uses_cheap_model`).
+  This is where the cost saving comes from, and where recall can drop.
+* Classification failure → generic reviewer on the default model, `route=fallback`.
+* **Misrouting rate**: each label lists `acceptable_routes` (some files fit
+  several), and a prediction outside the list, or a fallback, counts as a misroute.
+
+### Parallelization (`patterns/parallel.py`)
+
+| | Sectioning | Voting |
+|---|---|---|
+| Calls per file | 8 (one per class) | N (default 3) |
+| Prompt | full prompt + "look only for X" | full prompt + framing (neutral / attacker / skeptical auditor) |
+| Aggregation | merge, then `gate.py` dedupe | cluster by the evaluator's own match rule, keep clusters with ≥ threshold distinct voters |
+| Expected effect | recall ↑, duplicates ↑, cost ↑↑ | false positives ↓, some recall ↓ |
+| Failure in one job | flagged, others proceed | voter abstains; threshold stays absolute |
+
+Voting's reported confidence is the **share of voters that agreed** (for example,
+0.667 for 2 of 3), which is an empirical number rather than the model's
+self-reported one. Diversity comes from framings, because sampling parameters
+(temperature) return a 400 on current models.
+
+Concurrency uses a thread pool (`parallel_max_workers`). The budget guard
+reserves each call's worst case under a lock, so the cap holds with calls in
+flight. The side effect is that a tight budget serialises or refuses parallel calls.

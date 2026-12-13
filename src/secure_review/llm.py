@@ -380,6 +380,7 @@ class LLMClient:
         schema: dict[str, Any],
         model: str | None = None,
         cache_system: bool = True,
+        effort: str | None = None,
     ) -> tuple[dict[str, Any], LLMResult]:
         """Structured call for intermediate steps (chaining, routing, screening).
         Returns the parsed JSON object; callers validate it with their own model."""
@@ -390,6 +391,7 @@ class LLMClient:
             model=model,
             output_schema=schema,
             cache_system=cache_system,
+            effort=effort,
         )
         try:
             data = json.loads(result.text)

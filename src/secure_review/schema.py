@@ -102,6 +102,8 @@ class Report(BaseModel):
     # Pattern-specific counters that are informational, not errors
     # (e.g. tool_calls, sandbox_violations, gate_rejected, llm_calls).
     stats: dict[str, float] = Field(default_factory=dict)
+    # Pattern-specific string facts, e.g. {"route": "web_handler", "difficulty": "easy"}.
+    meta: dict[str, str] = Field(default_factory=dict)
 
 
 # Sent to the API via output_config.format. Hand-written rather than generated

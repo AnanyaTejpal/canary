@@ -48,6 +48,7 @@ class PatternRun:
         self.model = model or client.settings.default_model
         self.flags: list[str] = []
         self.stats: dict[str, float] = {}
+        self.meta: dict[str, str] = {}
         self._start_idx = len(client.tracer.events)
         self._t0 = time.perf_counter()
 
@@ -77,6 +78,7 @@ class PatternRun:
             cost_usd=self.client.tracer.cost_since(self._start_idx),
             latency_s=time.perf_counter() - self._t0,
             stats=self.stats,
+            meta=self.meta,
         )
         self.client.tracer.log(
             "report",
@@ -85,6 +87,7 @@ class PatternRun:
             n_findings=len(findings),
             flags=self.flags,
             stats=self.stats,
+            meta=self.meta,
             cost_usd=r.cost_usd,
         )
         return r

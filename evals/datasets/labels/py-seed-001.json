@@ -36,6 +36,10 @@
     "license": "MIT",
     "modified": false
   },
+  "acceptable_routes": [
+    "web_handler",
+    "data_access"
+  ],
   "labeled_by": "author",
   "reviewed_by": null,
   "notes": ""

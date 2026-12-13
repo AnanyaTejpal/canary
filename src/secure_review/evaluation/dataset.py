@@ -22,6 +22,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 from secure_review.config import REPO_ROOT
+from secure_review.prompts import ROUTES
 from secure_review.schema import CWE_RE, Finding, Severity
 
 DATASET_DIR = REPO_ROOT / "evals" / "datasets"
@@ -116,6 +117,10 @@ class CaseLabel(BaseModel):
     source: Source
     vulnerabilities: list[LabeledVuln] = Field(default_factory=list)
     decoys: list[Decoy] = Field(default_factory=list)
+    acceptable_routes: list[str] = Field(
+        default_factory=list,
+        description="Routes from routing.ROUTES a correct router may pick; empty = not scored for routing",
+    )
     labeled_by: str
     reviewed_by: str | None = None
     notes: str = ""
@@ -140,6 +145,9 @@ class CaseLabel(BaseModel):
         for item in [*self.vulnerabilities, *self.decoys]:
             if item.file not in listed:
                 raise ValueError(f"{item.file} is labeled but not listed in files")
+        unknown_routes = set(self.acceptable_routes) - set(ROUTES)
+        if unknown_routes:
+            raise ValueError(f"unknown routes {sorted(unknown_routes)}; valid: {sorted(ROUTES)}")
         if self.split is Split.PUBLIC and not (self.source.url and self.source.commit):
             raise ValueError("public cases must record upstream url and commit")
         return self

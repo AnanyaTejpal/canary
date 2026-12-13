@@ -81,3 +81,41 @@ def render_file(rel_path: str, text: str) -> str:
 
 def render_files(files: dict[str, str]) -> str:
     return "\n\n".join(render_file(p, t) for p, t in files.items())
+
+
+# ----------------------------------------------------------------- routing
+
+# Routes describe a file's RISK PROFILE, not its language: with two languages the
+# file extension already classifies language perfectly, so routing on it would
+# measure nothing. Each route adds focus to the full reviewer prompt; it never
+# removes coverage, so a misroute costs attention, not blindness.
+ROUTES: dict[str, str] = {
+    "web_handler": (
+        "This file handles HTTP requests. Trace every request-derived value (params, body, cookies, "
+        "headers, uploaded files) to queries, shell commands, file paths, HTML output, redirects and "
+        "outbound requests. Compare access checks across sibling routes; one route missing a check "
+        "its siblings have is a classic bug, as is loading an object by id without an ownership check."
+    ),
+    "data_access": (
+        "This file builds or runs database queries. Check every query for values or identifiers "
+        "(table, column, ORDER BY) built from input, raw-query escape hatches in ORMs, and whether "
+        "lookups by id are scoped to the current user."
+    ),
+    "config_secrets": (
+        "This file holds configuration. Look for credentials, tokens and keys written in source, "
+        "including as fallback defaults for environment variables, and for production-unsafe "
+        "settings that are on by default."
+    ),
+    "crypto_auth": (
+        "This file handles passwords, tokens, sessions or cryptography. Check password hashing "
+        "(fast or unsalted hashes), randomness used for secrets, comparisons of secrets, token "
+        "expiry, and weak algorithms or modes. A non-security use of a weak hash (cache key, ETag) "
+        "is not a vulnerability."
+    ),
+    "utility": (
+        "This file contains helpers or jobs. Check shell commands, subprocess calls, archive and file "
+        "path handling, deserialisation, and dynamic code evaluation, and consider which arguments "
+        "could come from users."
+    ),
+    "low_risk": ("This file looks low-risk. Confirm quickly; report only clear, concrete vulnerabilities."),
+}

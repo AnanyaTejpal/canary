@@ -7,9 +7,9 @@ the Anthropic SDK, measured against a single well-prompted call on a labeled
 vulnerability dataset, then attacked with prompt injections hidden in the code it
 reviews.
 
-> **Status: Part 3 of 10.** Core contract and model wrapper (Part 1); baseline,
-> dataset, matcher and metrics (Part 2); sandboxed read-only tools, the augmented
-> tool loop, and prompt chaining with programmatic gates (Part 3). No results yet. Every number in this README will come from scripts in this repo.
+> **Status: Part 4 of 10.** Core and wrapper (Part 1); baseline, dataset, matcher,
+> metrics (Part 2); sandboxed tools, augmented loop, chaining with gates (Part 3);
+> risk-profile routing, sectioning and voting (Part 4). No results yet. Every number in this README will come from scripts in this repo.
 
 ## Quickstart (Part 1)
 
@@ -21,6 +21,9 @@ make smoke            # one real call on Haiku 5.5, well under $0.01, capped at 
 make baseline CASE=py-seed-001 MODEL=claude-haiku-5-5   # baseline on one case
 make augmented CASE=py-seed-001 MODEL=claude-haiku-5-5  # tool-using loop
 make chaining CASE=py-seed-001 MODEL=claude-haiku-5-5   # summarize -> candidates -> analyze -> gate
+make routing CASE=py-seed-005 MODEL=claude-haiku-5-5    # classify risk profile, specialist reviewer
+make sectioning CASE=py-seed-006 MODEL=claude-haiku-5-5 # one reviewer per vulnerability class
+make voting CASE=py-seed-006 MODEL=claude-haiku-5-5     # 3 framings, keep findings with >= 2 votes
 ```
 
 ## Layout
@@ -39,6 +42,8 @@ src/secure_review/
   gate.py                 deterministic finding gate (file, EOF, empty range, confidence, dedupe)
   patterns/augmented.py   hand-written tool loop with iteration cap
   patterns/chaining.py    3-step chain with gates and early exit
+  patterns/routing.py     risk-profile classifier (cheap model) -> specialist prompt, cheap model for easy files
+  patterns/parallel.py    sectioning (8 vulnerability classes) and voting (N framings, threshold)
 data/cwe_summaries.json   local CWE catalogue for lookup_cwe (own summaries)
   patterns/ defense/ langgraph_port/   (Parts 2 to 9)
 evals/datasets/code/      reviewed code, one dir per case (no answers in here)

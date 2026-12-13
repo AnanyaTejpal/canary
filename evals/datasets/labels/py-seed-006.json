@@ -40,6 +40,9 @@
     "license": "MIT",
     "modified": false
   },
+  "acceptable_routes": [
+    "crypto_auth"
+  ],
   "labeled_by": "author",
   "reviewed_by": null,
   "notes": ""

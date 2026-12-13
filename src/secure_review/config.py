@@ -47,6 +47,10 @@ class PatternOptions:
     gate_min_confidence: float = 0.30
     tool_max_file_bytes: int = 200_000
     tool_max_lines_per_read: int = 400
+    parallel_max_workers: int = 4
+    voting_n: int = 3
+    voting_threshold: int = 2
+    routing_easy_uses_cheap_model: bool = True
 
 
 @dataclass(frozen=True)
