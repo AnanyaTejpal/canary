@@ -47,12 +47,6 @@ def discover_files(root: Path) -> list[str]:
     return sorted(str(p.relative_to(root)) for p in root.rglob("*") if p.is_file() and p.suffix in LANGUAGE_BY_SUFFIX)
 
 
-def call_cost_since(tracer: Tracer, start_idx: int) -> float:
-    """Cost of every call logged since start_idx, including calls that ended in
-    a refusal or invalid output (those are billed too)."""
-    return sum(e["cost_usd"] for e in tracer.events[start_idx:] if e["kind"] == "llm_call")
-
-
 def review(
     target: str,
     files: dict[str, str],
@@ -87,7 +81,7 @@ def review(
         target=target,
         findings=findings,
         flags=flags,
-        cost_usd=call_cost_since(client.tracer, start_idx),
+        cost_usd=client.tracer.cost_since(start_idx),
         latency_s=time.perf_counter() - t0,
     )
     client.tracer.log(

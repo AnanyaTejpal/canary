@@ -41,6 +41,15 @@ class ModelPricing:
 
 
 @dataclass(frozen=True)
+class PatternOptions:
+    augmented_max_iterations: int = 8
+    chaining_max_candidates: int = 8
+    gate_min_confidence: float = 0.30
+    tool_max_file_bytes: int = 200_000
+    tool_max_lines_per_read: int = 400
+
+
+@dataclass(frozen=True)
 class Settings:
     default_model: str
     cheap_model: str
@@ -52,6 +61,7 @@ class Settings:
     budget_usd: float
     pricing: dict[str, ModelPricing] = field(default_factory=dict)
     trace_dir: Path = REPO_ROOT / "traces"
+    patterns: PatternOptions = field(default_factory=lambda: PatternOptions())
 
     def pricing_for(self, model: str) -> ModelPricing:
         try:
@@ -95,6 +105,7 @@ def load_settings(
         budget_usd=float(budget_usd if budget_usd is not None else env.get("SRA_BUDGET_USD") or budget["per_run_usd"]),
         pricing=pricing,
         trace_dir=Path(env.get("SRA_TRACE_DIR") or REPO_ROOT / "traces"),
+        patterns=PatternOptions(**raw.get("patterns", {})),
     )
     _validate(settings)
     return settings

@@ -22,6 +22,13 @@ max_retries = 3             # SDK-level retries (429, 5xx, connection errors) wi
 # listed with supports_fallbacks = true.
 fallbacks = "default"
 
+[patterns]
+augmented_max_iterations = 8     # model turns before the loop is forced to answer
+chaining_max_candidates = 8      # risky regions passed from step 2 to step 3
+gate_min_confidence = 0.30       # findings below this are dropped by the gate
+tool_max_file_bytes = 200000     # read_file refuses larger files
+tool_max_lines_per_read = 400
+
 [budget]
 per_run_usd = 2.00          # hard cap per run; the guard aborts before a call that could exceed it
 

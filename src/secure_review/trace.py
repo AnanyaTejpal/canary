@@ -62,6 +62,11 @@ class Tracer:
                 with self.path.open("a", encoding="utf-8") as fh:
                     fh.write(line + "\n")
 
+    def cost_since(self, start_idx: int) -> float:
+        """Cost of every call logged since start_idx, including calls that ended in a
+        refusal or invalid output (those are billed too)."""
+        return sum(e["cost_usd"] for e in self.events[start_idx:] if e["kind"] == "llm_call")
+
     def totals(self) -> dict[str, float]:
         calls = [e for e in self.events if e["kind"] == "llm_call"]
         return {

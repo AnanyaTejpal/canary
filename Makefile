@@ -3,7 +3,7 @@ PY ?= python3.11
 VENV ?= .venv
 BIN := $(VENV)/bin
 
-.PHONY: install lint format test check validate smoke baseline clean
+.PHONY: install lint format test check validate smoke baseline augmented chaining clean
 
 install:
 	$(PY) -m venv $(VENV)
@@ -36,6 +36,12 @@ CASE ?= py-seed-001
 MODEL ?=
 baseline:
 	$(BIN)/python -m secure_review.baseline evals/datasets/code/$(CASE) $(if $(MODEL),--model $(MODEL),)
+
+augmented:
+	$(BIN)/python -m secure_review.patterns.augmented evals/datasets/code/$(CASE) $(if $(MODEL),--model $(MODEL),)
+
+chaining:
+	$(BIN)/python -m secure_review.patterns.chaining evals/datasets/code/$(CASE) $(if $(MODEL),--model $(MODEL),)
 
 clean:
 	rm -rf .pytest_cache .ruff_cache build dist *.egg-info src/*.egg-info

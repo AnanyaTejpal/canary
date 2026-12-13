@@ -99,6 +99,9 @@ class Report(BaseModel):
     flags: list[str] = Field(default_factory=list)
     cost_usd: float = Field(default=0.0, ge=0.0)
     latency_s: float = Field(default=0.0, ge=0.0)
+    # Pattern-specific counters that are informational, not errors
+    # (e.g. tool_calls, sandbox_violations, gate_rejected, llm_calls).
+    stats: dict[str, float] = Field(default_factory=dict)
 
 
 # Sent to the API via output_config.format. Hand-written rather than generated

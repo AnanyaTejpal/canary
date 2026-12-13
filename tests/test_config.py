@@ -47,3 +47,9 @@ def test_non_positive_budget_rejected() -> None:
 def test_missing_file(tmp_path: Path) -> None:
     with pytest.raises(ConfigError):
         load_settings(tmp_path / "nope.toml", env={})
+
+
+def test_pattern_options_loaded() -> None:
+    s = load_settings(CFG, env={})
+    assert s.patterns.augmented_max_iterations == 8
+    assert s.patterns.gate_min_confidence == 0.30

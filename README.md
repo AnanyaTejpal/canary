@@ -7,9 +7,9 @@ the Anthropic SDK, measured against a single well-prompted call on a labeled
 vulnerability dataset, then attacked with prompt injections hidden in the code it
 reviews.
 
-> **Status: Part 2 of 10.** Core contract and model wrapper (Part 1); single-call
-> baseline, dataset format with validator, 10 labeled cases, finding matcher and
-> metrics (Part 2). No results yet. Every number in this README will come from scripts in this repo.
+> **Status: Part 3 of 10.** Core contract and model wrapper (Part 1); baseline,
+> dataset, matcher and metrics (Part 2); sandboxed read-only tools, the augmented
+> tool loop, and prompt chaining with programmatic gates (Part 3). No results yet. Every number in this README will come from scripts in this repo.
 
 ## Quickstart (Part 1)
 
@@ -19,6 +19,8 @@ make check            # ruff + pytest + label validation (no API key needed; the
 ant auth login        # or: export ANTHROPIC_API_KEY=...
 make smoke            # one real call on Haiku 5.5, well under $0.01, capped at $0.05
 make baseline CASE=py-seed-001 MODEL=claude-haiku-5-5   # baseline on one case
+make augmented CASE=py-seed-001 MODEL=claude-haiku-5-5  # tool-using loop
+make chaining CASE=py-seed-001 MODEL=claude-haiku-5-5   # summarize -> candidates -> analyze -> gate
 ```
 
 ## Layout
@@ -33,6 +35,11 @@ src/secure_review/
   prompts.py              shared reviewer prompt, line numbering, <file> delimiting
   baseline.py             single-call reviewer (the bar every pattern must clear)
   evaluation/             dataset loader + validator, finding matcher, metrics
+  tools.py                read-only sandboxed tools: list_files, read_file, lookup_cwe
+  gate.py                 deterministic finding gate (file, EOF, empty range, confidence, dedupe)
+  patterns/augmented.py   hand-written tool loop with iteration cap
+  patterns/chaining.py    3-step chain with gates and early exit
+data/cwe_summaries.json   local CWE catalogue for lookup_cwe (own summaries)
   patterns/ defense/ langgraph_port/   (Parts 2 to 9)
 evals/datasets/code/      reviewed code, one dir per case (no answers in here)
 evals/datasets/labels/    ground truth JSON per case

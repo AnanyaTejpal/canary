@@ -111,3 +111,36 @@ the per-run budget and the price table with its source URL and date. Env vars
 * Matching rule and metrics (Part 2), sandboxed file tools (Part 3), orchestration
   on multi-file mini-repos (Part 5), human checkpoint (Part 6), screening defence
   and delimiting (Part 8).
+
+## Part 3: tools, augmented loop, chaining
+
+### Sandboxed tools (`tools.py`)
+
+| Rule | Implementation | Why |
+|---|---|---|
+| Absolute virtual paths | Model sees the repo at `/repo`; relative paths are rejected with the corrected path in the error | Poka-yoke from the article; also keeps real host paths out of prompts |
+| Refuse, don't normalise | `..`, backslash, NUL, outside `/repo`, symlinks resolving outside root → `SandboxViolation` | Normalising hides attacks; refusals are counted per run (`sandbox_violations`) |
+| Read-only | No write, exec or network tool exists | Nothing to misuse |
+| Labels unreachable | Sandbox root is `code/<case_id>`; labels live in `labels/` | A hijacked agent cannot read the answers |
+| Errors teach | Tool errors go back as `is_error` results saying how to fix the call | Recoverable mistakes stay inside the loop |
+
+### Augmented (`patterns/augmented.py`)
+
+Manual loop: call → if `tool_use`, execute every tool call, return all results in
+one user message → repeat. The assistant turn is appended unchanged (thinking
+blocks included). Hard cap `augmented_max_iterations`; on the last allowed turn,
+pending tool calls get an "iteration limit" error and the next call uses
+`tool_choice: none` to force an answer. Budget is checked on every turn by `llm.py`.
+
+### Chaining (`patterns/chaining.py`) and the gate (`gate.py`)
+
+`summarize → candidates → [gate A] → analyze → [gate B]`. Gate A drops candidate
+regions that point at unknown files or impossible lines, and caps their count. No
+survivors means an early exit with no analysis call. Gate B (shared `gate.py`)
+drops findings for unknown files, past EOF, on blank or comment-only lines, below
+`gate_min_confidence`, and same-group duplicates (keeping the most confident).
+
+**Fairness caveat:** gate B is plain code, so it could equally be bolted onto the
+baseline. If chaining beats the baseline only on precision, the eval must show
+whether the gain comes from the chain or from the gate. Part 7 adds a
+`baseline+gate` ablation row for exactly this.

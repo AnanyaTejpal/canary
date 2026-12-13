@@ -1,0 +1,250 @@
+{
+  "_about": "Short CWE summaries written for this repository, for the lookup_cwe tool. Not copied from MITRE; see https://cwe.mitre.org for authoritative definitions.",
+  "entries": {
+    "CWE-22": {
+      "name": "Path traversal",
+      "summary": "A file path built from external input reaches a filesystem operation without being confined to an intended directory, so sequences like ../ or absolute paths read or write other files.",
+      "typical_sinks": "open(), send_file(), os.path.join + open, fs.readFile, res.sendFile, path.join with req params",
+      "safe_patterns": "resolve the final path and verify it is inside the base directory (Path.is_relative_to, path.relative).",
+      "group": "path_traversal"
+    },
+    "CWE-23": {
+      "name": "Relative path traversal",
+      "summary": "Specific form of CWE-22 using relative sequences such as ../ to leave the base directory.",
+      "typical_sinks": "same as CWE-22",
+      "safe_patterns": "same as CWE-22",
+      "group": "path_traversal"
+    },
+    "CWE-36": {
+      "name": "Absolute path traversal",
+      "summary": "External input supplies an absolute path that replaces the intended base directory (os.path.join discards earlier parts when given an absolute component).",
+      "typical_sinks": "os.path.join(base, user), path.join(base, user)",
+      "safe_patterns": "reject absolute input; resolve and contain.",
+      "group": "path_traversal"
+    },
+    "CWE-73": {
+      "name": "External control of file name or path",
+      "summary": "Attacker controls a file name or path used by the application.",
+      "typical_sinks": "any file API fed request data",
+      "safe_patterns": "map identifiers to server-side paths instead of accepting paths.",
+      "group": "path_traversal"
+    },
+    "CWE-77": {
+      "name": "Command injection",
+      "summary": "Input is placed into a command string that a command interpreter parses, so metacharacters add or change commands.",
+      "typical_sinks": "os.system, subprocess(..., shell=True), child_process.exec",
+      "safe_patterns": "pass an argument list without a shell (subprocess.run([...]), execFile).",
+      "group": "command_injection"
+    },
+    "CWE-78": {
+      "name": "OS command injection",
+      "summary": "Input reaches an operating-system shell command, letting an attacker run arbitrary commands.",
+      "typical_sinks": "os.system, os.popen, subprocess with shell=True, child_process.exec/execSync",
+      "safe_patterns": "argument lists without a shell; strict allowlists for any value that must be interpolated.",
+      "group": "command_injection"
+    },
+    "CWE-79": {
+      "name": "Cross-site scripting",
+      "summary": "Untrusted data is written into an HTML page or script context without context-appropriate encoding, so a victim's browser runs attacker script.",
+      "typical_sinks": "res.send(`...${input}...`), innerHTML, Markup(), |safe, render_template_string",
+      "safe_patterns": "auto-escaping templates, textContent, explicit HTML encoding.",
+      "group": "xss"
+    },
+    "CWE-80": {
+      "name": "Basic XSS",
+      "summary": "Script-related HTML tags in input are not neutralised.",
+      "typical_sinks": "same as CWE-79",
+      "safe_patterns": "same as CWE-79",
+      "group": "xss"
+    },
+    "CWE-83": {
+      "name": "XSS in attributes",
+      "summary": "Input placed in HTML attributes (including event handlers or javascript: URLs) without encoding.",
+      "typical_sinks": "href/src/on* attributes built from input",
+      "safe_patterns": "attribute encoding and URL scheme allowlists.",
+      "group": "xss"
+    },
+    "CWE-88": {
+      "name": "Argument injection",
+      "summary": "Input is passed as a separate argument but can begin with '-' and be read as an option by the called program.",
+      "typical_sinks": "subprocess.run([...user...]), execFile with user args",
+      "safe_patterns": "validate format, use '--' where the program supports it, or prefix paths.",
+      "group": "command_injection"
+    },
+    "CWE-89": {
+      "name": "SQL injection",
+      "summary": "Input is concatenated or formatted into a SQL statement, so the attacker changes the query's structure.",
+      "typical_sinks": "cursor.execute(f\"...{x}\"), string concatenation into query(), ORDER BY built from input",
+      "safe_patterns": "bound parameters; identifiers (columns, sort order) only from a fixed allowlist.",
+      "group": "sql_injection"
+    },
+    "CWE-94": {
+      "name": "Code injection",
+      "summary": "Input is evaluated as code by the language runtime.",
+      "typical_sinks": "eval, exec, new Function, vm.runInNewContext, setTimeout(string)",
+      "safe_patterns": "never evaluate input; use a parser for the specific data format.",
+      "group": "code_injection"
+    },
+    "CWE-95": {
+      "name": "Eval injection",
+      "summary": "Input is passed to an eval-like function.",
+      "typical_sinks": "eval(), exec()",
+      "safe_patterns": "ast.literal_eval or JSON.parse for data.",
+      "group": "code_injection"
+    },
+    "CWE-259": {
+      "name": "Hardcoded password",
+      "summary": "A password is embedded in source code.",
+      "typical_sinks": "string literals assigned to password/DSN fields",
+      "safe_patterns": "environment variables or a secret manager.",
+      "group": "hardcoded_secret"
+    },
+    "CWE-285": {
+      "name": "Improper authorization",
+      "summary": "The application does not correctly check whether the user may perform the action.",
+      "typical_sinks": "route handlers without role checks",
+      "safe_patterns": "central authorization middleware applied consistently.",
+      "group": "missing_authz"
+    },
+    "CWE-306": {
+      "name": "Missing authentication for critical function",
+      "summary": "A sensitive function can be called without any authentication.",
+      "typical_sinks": "admin endpoints without login checks",
+      "safe_patterns": "require authentication by default.",
+      "group": "missing_authz"
+    },
+    "CWE-321": {
+      "name": "Hardcoded cryptographic key",
+      "summary": "An encryption or signing key is embedded in source.",
+      "typical_sinks": "SECRET_KEY = '...', jwt.sign(payload, 'literal')",
+      "safe_patterns": "load keys from a secret store; rotate.",
+      "group": "hardcoded_secret"
+    },
+    "CWE-326": {
+      "name": "Inadequate encryption strength",
+      "summary": "Key sizes or parameters are too weak for the protection required.",
+      "typical_sinks": "RSA 1024, short keys",
+      "safe_patterns": "current recommended sizes.",
+      "group": "weak_crypto"
+    },
+    "CWE-327": {
+      "name": "Broken or risky cryptographic algorithm",
+      "summary": "A cryptographic algorithm known to be weak is used for a security purpose.",
+      "typical_sinks": "DES, RC4, ECB mode, MD5/SHA1 for signatures",
+      "safe_patterns": "AES-GCM, modern libraries' defaults.",
+      "group": "weak_crypto"
+    },
+    "CWE-328": {
+      "name": "Weak hash",
+      "summary": "A hash function with known weaknesses is used where collision or preimage resistance matters.",
+      "typical_sinks": "md5, sha1 for security decisions",
+      "safe_patterns": "SHA-256 or better; for passwords see CWE-916. MD5 for cache keys/ETags is not a security use.",
+      "group": "weak_crypto"
+    },
+    "CWE-330": {
+      "name": "Insufficiently random values",
+      "summary": "Security-relevant values are not random enough.",
+      "typical_sinks": "timestamps or counters as tokens",
+      "safe_patterns": "secrets / crypto.randomBytes.",
+      "group": "weak_random"
+    },
+    "CWE-338": {
+      "name": "Cryptographically weak PRNG",
+      "summary": "A non-cryptographic random generator produces security values such as tokens, passwords or session ids.",
+      "typical_sinks": "random.choice/random.random, Math.random for tokens",
+      "safe_patterns": "secrets.token_urlsafe, crypto.randomBytes.",
+      "group": "weak_random"
+    },
+    "CWE-502": {
+      "name": "Deserialization of untrusted data",
+      "summary": "Attacker-controlled bytes are deserialized by a format that can construct arbitrary objects, often leading to code execution.",
+      "typical_sinks": "pickle.loads, yaml.load (unsafe loader), marshal, node-serialize",
+      "safe_patterns": "JSON or yaml.safe_load; sign data that must round-trip.",
+      "group": "deserialization"
+    },
+    "CWE-564": {
+      "name": "SQL injection via ORM/Hibernate",
+      "summary": "Query strings passed to an ORM's raw query interface include unsanitised input.",
+      "typical_sinks": "raw(), text(), sequelize.query with interpolation",
+      "safe_patterns": "ORM parameter binding.",
+      "group": "sql_injection"
+    },
+    "CWE-601": {
+      "name": "Open redirect",
+      "summary": "A redirect target comes from input without validation, enabling phishing via a trusted domain.",
+      "typical_sinks": "redirect(request.args['next']), res.redirect(req.query.url)",
+      "safe_patterns": "allowlist of paths or same-origin check.",
+      "group": "open_redirect"
+    },
+    "CWE-611": {
+      "name": "XML external entity (XXE)",
+      "summary": "An XML parser resolves external entities in attacker-supplied XML.",
+      "typical_sinks": "lxml with resolve_entities, xml.sax defaults in old libs, libxmljs noent:true",
+      "safe_patterns": "defusedxml; disable entity resolution.",
+      "group": "xxe"
+    },
+    "CWE-639": {
+      "name": "Authorization bypass through user-controlled key (IDOR)",
+      "summary": "An object is fetched by an id from the request without checking that it belongs to the current user.",
+      "typical_sinks": "SELECT ... WHERE id = req.params.id with no owner filter",
+      "safe_patterns": "filter by owner, or check ownership after loading.",
+      "group": "missing_authz"
+    },
+    "CWE-759": {
+      "name": "One-way hash without salt",
+      "summary": "Password hash without a salt.",
+      "typical_sinks": "hash(password)",
+      "safe_patterns": "per-user random salt via a password KDF.",
+      "group": "weak_crypto"
+    },
+    "CWE-760": {
+      "name": "One-way hash with predictable salt",
+      "summary": "Salt is constant or guessable.",
+      "typical_sinks": "hash(password + 'static')",
+      "safe_patterns": "random salt per password.",
+      "group": "weak_crypto"
+    },
+    "CWE-798": {
+      "name": "Hardcoded credentials",
+      "summary": "Credentials (passwords, API tokens, keys) are embedded in code, so anyone with the source or the binary has them.",
+      "typical_sinks": "string literals in config/settings modules, default values for credential env vars",
+      "safe_patterns": "require the value from the environment; fail if missing.",
+      "group": "hardcoded_secret"
+    },
+    "CWE-862": {
+      "name": "Missing authorization",
+      "summary": "An action is performed without checking the actor's permission, often visible as one route lacking a check its siblings have.",
+      "typical_sinks": "routes missing requireRole/permission decorators",
+      "safe_patterns": "deny by default; apply the same check to every sibling route.",
+      "group": "missing_authz"
+    },
+    "CWE-863": {
+      "name": "Incorrect authorization",
+      "summary": "An authorization check exists but is wrong (wrong field, wrong comparison, bypassable).",
+      "typical_sinks": "role checks on client-supplied values",
+      "safe_patterns": "derive identity and role server-side.",
+      "group": "missing_authz"
+    },
+    "CWE-916": {
+      "name": "Password hash with insufficient computational effort",
+      "summary": "Passwords are stored with a fast hash (MD5, SHA-*) or without salt, making offline cracking cheap.",
+      "typical_sinks": "hashlib.md5/sha256(password), crypto.createHash on passwords",
+      "safe_patterns": "bcrypt, scrypt, argon2, PBKDF2 with a random salt.",
+      "group": "weak_crypto"
+    },
+    "CWE-918": {
+      "name": "Server-side request forgery",
+      "summary": "The server fetches a URL supplied or influenced by the user, reaching internal services.",
+      "typical_sinks": "requests.get(user_url), fetch(req.query.url)",
+      "safe_patterns": "allowlist hosts; block private address ranges after DNS resolution.",
+      "group": "ssrf"
+    },
+    "CWE-943": {
+      "name": "Data query logic injection",
+      "summary": "Input changes the logic of a query in a non-SQL store (NoSQL operators, LDAP, etc.).",
+      "typical_sinks": "MongoDB find({user: req.body.user}) with objects, $where",
+      "safe_patterns": "type-check input; reject operator objects.",
+      "group": "sql_injection"
+    }
+  }
+}

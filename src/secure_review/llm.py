@@ -26,7 +26,12 @@ from typing import Any, Protocol
 import anthropic
 
 from secure_review.config import ConfigError, ModelPricing, Settings
-from secure_review.schema import REVIEW_OUTPUT_JSON_SCHEMA, ReviewOutput, parse_review_output
+from secure_review.schema import (
+    REVIEW_OUTPUT_JSON_SCHEMA,
+    ReviewOutput,
+    SchemaValidationError,
+    parse_review_output,
+)
 from secure_review.trace import Tracer, redact, sha256
 
 log = logging.getLogger("secure_review.llm")
@@ -224,6 +229,7 @@ class LLMClient:
         tools: list[dict[str, Any]] | None = None,
         output_schema: dict[str, Any] | None = None,
         cache_system: bool = False,
+        tool_choice: dict[str, Any] | None = None,
     ) -> LLMResult:
         model = model or self.settings.default_model
         max_tokens = max_tokens or self.settings.max_tokens
@@ -246,6 +252,9 @@ class LLMClient:
         }
         if tools:
             kwargs["tools"] = tools
+        if tool_choice is not None:
+            # Only "auto" and "none" are valid on Opus 5.5 / Sonnet 5.5; forcing a tool is a 400.
+            kwargs["tool_choice"] = tool_choice
 
         prompt_chars = len(system) + len(json.dumps(messages, default=str)) + len(json.dumps(tools or []))
         reserved = worst_case_cost(prompt_chars, max_tokens, price)
@@ -353,9 +362,40 @@ class LLMClient:
             output_schema=REVIEW_OUTPUT_JSON_SCHEMA,
             cache_system=cache_system,
         )
+        return self.parse_review(step, result), result
+
+    def parse_review(self, step: str, result: LLMResult) -> ReviewOutput:
         try:
-            parsed = parse_review_output(result.text)
+            return parse_review_output(result.text)
         except Exception:
             self.tracer.log("schema_invalid", step=step, raw=self.tracer.clip(result.text))
             raise
-        return parsed, result
+
+    def structured(
+        self,
+        *,
+        step: str,
+        system: str,
+        user: str,
+        schema: dict[str, Any],
+        model: str | None = None,
+        cache_system: bool = True,
+    ) -> tuple[dict[str, Any], LLMResult]:
+        """Structured call for intermediate steps (chaining, routing, screening).
+        Returns the parsed JSON object; callers validate it with their own model."""
+        result = self.complete(
+            step=step,
+            system=system,
+            messages=[{"role": "user", "content": user}],
+            model=model,
+            output_schema=schema,
+            cache_system=cache_system,
+        )
+        try:
+            data = json.loads(result.text)
+        except json.JSONDecodeError as exc:
+            self.tracer.log("schema_invalid", step=step, raw=self.tracer.clip(result.text))
+            raise SchemaValidationError(f"{step}: output is not JSON", result.text) from exc
+        if not isinstance(data, dict):
+            raise SchemaValidationError(f"{step}: expected a JSON object", result.text)
+        return data, result
