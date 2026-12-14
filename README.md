@@ -3,7 +3,7 @@
 [![ci](https://github.com/AnanyaTejpal/canary-llm-security-reviewer/actions/workflows/ci.yml/badge.svg)](https://github.com/AnanyaTejpal/canary-llm-security-reviewer/actions/workflows/ci.yml)
 
 **A free security scanner for Python and JavaScript/TypeScript web apps, with an
-optional AI second opinion that can't be talked out of a bug.**
+optional AI second opinion that resists being talked out of a bug.**
 
 ### ▶ Try it: https://canary-on5avsgevvesfnsdfx62we.streamlit.app/
 
