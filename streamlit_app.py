@@ -5,13 +5,12 @@ Run locally:   streamlit run streamlit_app.py
 Deploy:        see docs/DEPLOY.md (Streamlit Community Cloud, main file: streamlit_app.py)
 
 Logic lives in src/secure_review/engine (scanner), app/scan_core.py, app/core.py and
-app/demo_key.py; styling in app/ui.py. This file is layout only.
+app/examples.py; styling in app/ui.py. This file is layout only.
 """
 
 from __future__ import annotations
 
 import sys
-import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -20,7 +19,7 @@ sys.path.insert(0, str(ROOT / "src"))  # run from a checkout, no package install
 import streamlit as st  # noqa: E402
 
 from secure_review.app import core, scan_core, ui  # noqa: E402
-from secure_review.app.demo_key import DEMO_MODEL, DEMO_PATTERNS, DemoConfig, DemoLimitError, Ledger  # noqa: E402
+from secure_review.app.examples import DEFAULT_EXAMPLE, EXAMPLE_REPOS, EXAMPLES  # noqa: E402
 from secure_review.engine import export  # noqa: E402
 from secure_review.engine.github import FetchError, fetch_repo, parse_repo_url  # noqa: E402
 from secure_review.engine.scanner import scan_files  # noqa: E402
@@ -66,28 +65,11 @@ def cached_repo_scan(url: str, ref: str | None) -> tuple[object, str | None, lis
     return report, repo.sha, [repo.ref.slug, repo.ref.web_url(repo.sha)]
 
 
-def demo_config() -> DemoConfig | None:
-    try:
-        return DemoConfig.from_secrets(dict(st.secrets))
-    except Exception:  # noqa: BLE001 - no secrets file locally, or malformed secrets: run without the demo key
-        return None
-
-
-def client_ip() -> str | None:
-    try:
-        return st.context.ip_address
-    except Exception:  # noqa: BLE001 - older Streamlit or no request context
-        return None
-
-
 bench = shield_bench()
 ebench = engine_bench()
-demo = demo_config()
 ss = st.session_state
-ss.setdefault("sid", uuid.uuid4().hex)
 ss.setdefault("history", [])
 ss.setdefault("current", None)
-ss.setdefault("demo_used", 0)
 ss.setdefault("budget", BudgetGuard(core.DEFAULT_SESSION_CAP_USD))
 budget: BudgetGuard = ss.budget
 
@@ -121,6 +103,17 @@ if qp_repo and ss.get("auto_scanned") != (qp_repo, st.query_params.get("ref")):
     except FetchError as exc:
         st.error(f"Shared link: {exc}")
 
+
+def scan_example(label: str) -> None:
+    name, code = EXAMPLES[label]
+    record(f"example: {label}", scan_files({name: code}, target=f"example:{name}"))
+
+
+# First visit: land on real results, not an empty form.
+if not qp_repo and not ss.get("landed"):
+    ss.landed = True
+    scan_example(DEFAULT_EXAMPLE)
+
 # ------------------------------------------------------------------ sidebar
 
 with st.sidebar:
@@ -133,10 +126,6 @@ with st.sidebar:
         placeholder="sk-ant-...",
         help="Only for the AI review tab, only for this browser session. Never stored, logged or shown.",
     )
-    if demo:
-        st.caption(
-            f"No key? The AI review tab has a free demo: {demo.per_session} reviews per session on Claude Haiku."
-        )
     cap = st.slider(
         "Session cap for your key (USD)",
         min_value=0.10,
@@ -170,7 +159,6 @@ st.caption(
     "Computed live from canary's labeled dataset when the app starts. The rules were written with that dataset in view, "
     "so read these as an upper bound; the Benchmark tab has the untuned noise test on 266k lines of popular open source."
 )
-html(ui.pipeline_html())
 
 tab_scan, tab_ai, tab_attack, tab_bench, tab_about = st.tabs(
     ["🔎 Scan", "🤖 AI review", "🛡️ Attack lab", "📊 Benchmark", "📖 How it works"]
@@ -182,6 +170,14 @@ with tab_scan:
     html(
         ui.section("Scan code for vulnerabilities", "Free, no key, nothing stored. Python, JavaScript and TypeScript.")
     )
+    html('<div class="side-section" style="margin-top:4px">One-click examples</div>')
+    for col, label in zip(st.columns(len(EXAMPLES)), EXAMPLES, strict=False):
+        if col.button(label, key=f"ex-{label}", width="stretch"):
+            scan_example(label)
+    for col, repo_slug in zip(st.columns(len(EXAMPLE_REPOS)), EXAMPLE_REPOS, strict=False):
+        if col.button(f"Scan GitHub repo {repo_slug}", key=f"repo-{repo_slug}", width="stretch"):
+            scan_github(repo_slug, None)
+    html('<div class="side-section" style="margin-top:14px">Or scan your own code</div>')
     source = st.radio("Code source", ["GitHub repo", "Paste", "Upload", "Sample"], horizontal=True)
 
     if source == "GitHub repo":
@@ -193,7 +189,9 @@ with tab_scan:
             help="Public repos only. Up to 25 MB download and 300 source files; vendored and minified code is skipped.",
         )
         ref = c2.text_input("Branch, tag or commit", value="", placeholder="default branch")
-        st.caption("Try: `OWASP/NodeGoat` · `juice-shop/juice-shop` · `we45/Vulnerable-Flask-App` · `pallets/flask`")
+        st.caption(
+            "Any public repo with Python, JavaScript or TypeScript. Large repos are trimmed to 300 source files."
+        )
         if st.button("Scan repository", type="primary"):
             try:
                 parse_repo_url(url, ref or None)
@@ -329,20 +327,17 @@ with tab_ai:
             "The injection shield runs first, so planted text can't talk the model out of a bug.",
         )
     )
-    modes = (["Free demo (Claude Haiku, limited)"] if demo else []) + ["My own API key"]
-    mode = st.radio("Run with", modes, horizontal=True)
-    using_demo = mode.startswith("Free demo")
-    if using_demo and demo:
-        left = max(0, demo.per_session - ss.demo_used)
-        st.caption(
-            f"{left} of {demo.per_session} free reviews left in this session · up to {demo.max_input_chars:,} characters · "
-            "a monthly budget set by the owner. When it runs out, the static scan keeps working."
+    if not api_key:
+        html(
+            ui.verdict_html(
+                "warn",
+                "🔑",
+                "<b>This tab needs your own Anthropic API key</b> (paste it in the sidebar; it stays in this browser "
+                "session). Everything else in canary is free: the Scan tab, the Attack lab and the Benchmark.",
+            )
         )
-        patterns = list(DEMO_PATTERNS)
-        model = DEMO_MODEL
-    else:
-        patterns = list(core.PATTERNS)
-        model = st.selectbox("Model", core.MODELS, index=0, help="Haiku is the cheapest; Opus is the most capable.")
+    patterns = list(core.PATTERNS)
+    model = st.selectbox("Model", core.MODELS, index=0, help="Haiku is the cheapest; Opus is the most capable.")
     pattern = st.radio(
         "Review pattern",
         patterns,
@@ -380,48 +375,28 @@ with tab_ai:
         sample = st.selectbox("Sample ", [s for s in samples() if s.kind != "injection"], format_func=lambda s: s.title)
         files = dict(sample.files)
 
-    can_run = using_demo or bool(api_key)
     run_live = st.button(
         "Review with Claude",
         type="primary",
-        disabled=not can_run,
-        help=None if can_run else "Add your API key in the sidebar.",
+        disabled=not api_key,
+        help=None if api_key else "Add your API key in the sidebar.",
     )
     if run_live:
-        reservation = None
         try:
-            if using_demo and demo:
-                ledger = Ledger(demo)
-                chars = sum(len(v if isinstance(v, str) else v.decode("utf-8", "ignore")) for v in files.values())
-                if not files:
-                    raise core.InputError("Add some code first.")
-                reservation = ledger.reserve(demo.visitor_id(client_ip(), ss.sid), ss.demo_used, chars)
-                guard = BudgetGuard(demo.review_cap_usd)
-                key = demo.api_key
-            else:
-                guard, key = budget, api_key
             with st.spinner(f"Reviewing with {pattern} on {model}…"):
                 result = core.run_review(
                     files,
                     pattern=pattern,
                     model=model,
-                    api_key=key,
-                    budget=guard,
+                    api_key=api_key,
+                    budget=budget,
                     shield_mode="rules" if shield_on else "none",
                 )
-        except DemoLimitError as exc:
-            st.info(f"{exc}")
         except (core.InputError, core.ReviewError) as exc:
             st.error(str(exc))
         else:
             ss.last = (result, sample.case_id if sample else None)
-            if using_demo:
-                ss.demo_used += 1
-        finally:
-            if reservation is not None:
-                Ledger(demo).settle(reservation, guard.spent_usd)  # type: ignore[arg-type]
-        if ss.get("last") and run_live:
-            st.rerun()
+            st.rerun()  # refresh the sidebar spend meter
 
     last = ss.get("last")
     if last:
@@ -595,6 +570,7 @@ with tab_bench:
 # ------------------------------------------------------------------ about
 
 with tab_about:
+    html(ui.pipeline_html())
     st.markdown(
         f"""
 #### What it does
@@ -615,8 +591,8 @@ with tab_about:
   only, streamed with a 25 MB cap and a 20 s timeout, read in memory; links, binaries, vendored and minified files
   are skipped; at most 300 files and 3 M characters; a 30 s scan deadline.
 - Nothing is stored: code, results and history live in your browser session only.
-- The free AI demo runs under a monthly and a daily spend cap, per-visitor and per-session limits, and an input
-  size limit. Your own key is used for your session only and never stored or logged.
+- The AI review is optional and uses your own key, for your session only. It is never stored or logged, and every
+  call reserves its worst-case cost first, so the session can't overshoot the cap you set.
 
 #### Known limits
 Intra-procedural taint only: a request value passed into a helper in another file is not followed (the AI review

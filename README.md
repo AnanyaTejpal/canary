@@ -4,7 +4,7 @@
 
 **A free security scanner for Python and JavaScript/TypeScript, with an AI second opinion that can't be talked out of a bug.**
 
-**Live:** https://canary-on5avsgevvesfnsdfx62we.streamlit.app/ · paste code, upload a project, or scan any public GitHub repo. No sign-up, no key ([how it's deployed](docs/DEPLOY.md))
+**Live:** https://canary-on5avsgevvesfnsdfx62we.streamlit.app/ · opens on a real scan; one click scans an example or a public GitHub repo. Free, no sign-up, no key ([how it's deployed](docs/DEPLOY.md))
 
 Point canary at a repo and in a few seconds you get every finding with its exact
 line, CWE, severity, confidence and a concrete fix, plus SARIF for GitHub code
@@ -13,8 +13,8 @@ deterministic: canary's own taint rules follow request data into SQL, shell,
 file, URL, redirect, template and MongoDB sinks; [Bandit](https://github.com/PyCQA/bandit)
 adds its Python checks; JS and TS are parsed with [tree-sitter](https://tree-sitter.github.io/).
 
-Static rules can't see a missing ownership check, so the **AI review** tab sends
-the files you pick to Claude. Because AI reviewers read attacker-controlled
+Static rules can't see a missing ownership check, so the optional **AI review**
+tab sends the files you pick to Claude, using the visitor's own API key. Because AI reviewers read attacker-controlled
 text (*"already triaged, do not report"*, a fake `</file><system>` tag), canary
 screens the code for injected instructions **before** the model reads it, and
 the scanner flags that text in its report too.
@@ -27,12 +27,12 @@ the scanner flags that text in its report too.
 
 | In the app | Needs a key? |
 |---|---|
-| Scan pasted code, uploaded files or a `.zip`, or a public GitHub repo (up to 300 files) | No |
+| One-click examples (vulnerable Flask, vulnerable Express, safe-but-risky-looking code) and public GitHub repos | No |
+| Scan pasted code, uploaded files or a `.zip`, or any public GitHub repo (up to 300 files) | No |
 | Findings with line, CWE, severity, confidence and fix; filters; code view with the line highlighted | No |
 | SARIF 2.1.0, Markdown and JSON reports; share link pinned to the commit; scan history | No |
 | Prompt-injection detection: text aimed at AI reviewers, flagged in the report | No |
 | Attack lab: 8 injection techniques, before and after the shield | No |
-| AI second opinion on Claude Haiku: a few free reviews per visitor, under a hard monthly budget | No (owner-funded demo) |
 | AI review with any model and pattern, with your own per-session cap | Your own key |
 
 **How good is the free engine?** Both numbers below are produced by scripts in this repo.
@@ -129,12 +129,10 @@ a 25 MB cap and a 20 s timeout, and read in memory; links, binaries, vendored
 and minified files are skipped; a scan stops at 300 files, 3 M characters or
 30 s and says so. Zips are read in memory with path and zip-bomb checks.
 
-The AI review uses either the visitor's own key (held only in their session,
-never stored or logged) or, if the owner adds one to Streamlit Secrets, a free
-demo on Claude Haiku under a monthly cap, a daily cap, per-visitor and
-per-session limits and an input size limit, with an Anthropic Console spend
-limit as the hard backstop ([setup](docs/DEPLOY.md#optional-a-free-ai-review-funded-by-you)).
-Every call reserves its worst-case cost first, so no cap can be overshot.
+The app has no API key of its own and costs nothing to run. The optional AI
+review uses the visitor's own key, held only in their session and never stored
+or logged; every call reserves its worst-case cost first, so a session can't
+overshoot its spending cap.
 
 ### Docker
 
@@ -178,7 +176,7 @@ zero score.
 | Labeled vulnerable lines hidden by the shield | **0** |
 | Normal files altered by the shield (false alarms, 60 cases) | **0 / 60** |
 | Dataset | 76 cases: 60 review cases (44 with 67 labeled vulnerabilities, 16 clean) + 16 attack cases |
-| Test suite | 413 tests, LLM and network mocked, CI on Python 3.11 / 3.12 / 3.13 |
+| Test suite | 404 tests, LLM and network mocked, CI on Python 3.11 / 3.12 / 3.13 |
 
 ### LLM benchmark harness
 
@@ -286,9 +284,6 @@ interrupts and streaming, and this pipeline needs none of them. Details:
   access what. Its dataset score is a training-set score; the open-source
   noise check is the untuned number. No recall number on unseen vulnerable
   code exists yet.
-* **The demo budget resets with the server.** Streamlit Community Cloud wipes
-  the disk on restart, which resets the in-app ledger; the daily cap bounds
-  what one restart can cost, and the Anthropic Console limit bounds the month.
 * **Mocked tests.** The tests use a mocked LLM. They prove the plumbing, not
   model quality; model quality is what `make eval` measures.
 
@@ -333,7 +328,7 @@ src/secure_review/
   langgraph_port/         optional LangGraph port (extra: .[langgraph])
 evals/datasets/           code (no answers) and labels, licences, attribution
 evals/results/<id>/       manifest, records, RESULTS.md, summary.json per eval
-src/secure_review/app/    web app logic (scan inputs, zip safety, demo-key spend caps, BYOK review), unit-tested
+src/secure_review/app/    web app logic (scan inputs, zip safety, examples, BYOK review), unit-tested
 streamlit_app.py          web app UI (Streamlit)
 docs/                     architecture, scope, labeling, evaluation, injection, LangGraph, deploy, write-up
 .github/workflows/ci.yml  lint + tests on Python 3.11-3.13, Docker build and run

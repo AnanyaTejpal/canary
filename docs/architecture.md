@@ -357,16 +357,15 @@ no new review logic, so what the app does is what the benchmark measured.
 
 Decisions for a public deployment:
 
-* **Bring your own key, or a capped owner key.** A visitor's key is passed
-  straight to `anthropic.Anthropic(api_key=...)` for one review, never traced,
-  and never included in an error message: API errors are mapped to fixed
-  messages, with the exception chain suppressed. An owner key is read from
-  Streamlit Secrets only (`app/demo_key.py`) and spent under layered limits:
-  Haiku only, a per-review `BudgetGuard`, per-session and per-visitor counts,
-  and global daily and monthly caps in a file ledger that reserves the worst
-  case before a call and settles afterwards (process lock + `flock`, atomic
-  rename). Because the Streamlit Cloud disk resets on restart, the deploy guide
-  makes an Anthropic Console workspace spend limit the hard ceiling.
+* **Free by default, bring your own key for AI.** Everything a visitor lands on
+  (the scanner, the shield, the attack lab, the benchmark) needs no key. The
+  AI review takes the visitor's key and passes it straight to
+  `anthropic.Anthropic(api_key=...)` for one review. It is never read from the
+  environment or Streamlit secrets, never traced, and never included in an
+  error message: API errors are mapped to fixed messages, with the exception
+  chain suppressed.
+* **Land on results.** A first visit runs a scan of a built-in example
+  (`app/examples.py`), so nothing on the first screen is an empty form.
 * **One `BudgetGuard` per browser session**, capped at $2. Output is limited to
   8,000 tokens per call, so a single worst-case reservation stays small.
 * **Only the patterns that need no tools.** These are baseline, chaining and

@@ -30,7 +30,6 @@ def test_app_renders_without_any_key() -> None:
     at = app().run()
     assert not at.exception
     assert [t.label for t in at.tabs][:3] == ["🔎 Scan", "🤖 AI review", "🛡️ Attack lab"]
-    assert radio(at, "Run with").options == ["My own API key"]  # no owner key configured: no demo
     assert button(at, "Review with Claude").disabled
 
 
@@ -68,14 +67,24 @@ def test_bad_share_link_is_an_error_not_a_crash() -> None:
     assert any("Shared link" in e.value for e in at.error)
 
 
-def test_demo_key_limit_falls_back_gracefully(tmp_path) -> None:
+def test_first_visit_lands_on_real_results() -> None:
+    at = app().run()
+    html = " ".join(m.value for m in at.markdown)
+    assert "Results · example: Vulnerable Flask app" in html
+    assert "SQL built from request data" in html and "Shell command with shell=True" in html
+
+
+def test_one_click_examples_including_the_clean_one() -> None:
+    at = app().run()
+    button(at, "Vulnerable Express app").click().run()
+    assert not at.exception
+    assert "NoSQL" in " ".join(m.value for m in at.markdown) or any("MongoDB" in m.value for m in at.markdown)
+    button(at, "Safe code that looks risky").click().run()
+    assert any("No findings" in m.value for m in at.markdown)
+
+
+def test_app_never_reads_a_key_from_secrets() -> None:
     at = app()
     at.secrets["ANTHROPIC_API_KEY"] = "sk-ant-api03-" + "x" * 40
-    at.secrets["DEMO_REVIEWS_PER_SESSION"] = 0
-    at.secrets["DEMO_LEDGER_PATH"] = str(tmp_path / "ledger.json")
     at.run()
-    assert radio(at, "Run with").value.startswith("Free demo")
-    radio(at, "Code for the review").set_value("Sample").run()
-    button(at, "Review with Claude").click().run()
-    assert not at.exception
-    assert any("free AI reviews" in i.value for i in at.info)  # limit message, no API call made
+    assert button(at, "Review with Claude").disabled  # only a key typed by the visitor enables it

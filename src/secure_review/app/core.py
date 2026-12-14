@@ -2,10 +2,10 @@
 
 Safety rules for a public deployment:
 
-* **Keys.** A visitor's own key is passed straight into an SDK client for a
+* **Bring your own key.** The key is passed straight into an SDK client for a
   single request. It is never written to disk, logged, traced or put in an
-  error message. The optional owner key (the free demo) comes from Streamlit
-  Secrets only and is spent under the caps in ``demo_key.py``.
+  error message. The app has no key of its own and never reads one from
+  secrets or the environment, so a visitor can never spend the owner's money.
 * **Per-session budget.** One ``BudgetGuard`` per browser session. Every call
   reserves its worst-case cost first, so a session cannot overshoot its cap,
   even if the pattern runs workers in parallel.
