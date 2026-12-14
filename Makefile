@@ -3,7 +3,7 @@ PY ?= python3.11
 VENV ?= .venv
 BIN := $(VENV)/bin
 
-.PHONY: install lint format test check validate smoke baseline augmented chaining routing sectioning voting orchestrator evaluator agent evaluator-lg mermaid eval eval-dry eval-smoke results attack attack-dry screen-check docker-build docker-check app demo-gif clean
+.PHONY: install lint format test check validate smoke baseline augmented chaining routing sectioning voting orchestrator evaluator agent evaluator-lg mermaid eval eval-dry eval-smoke results attack attack-dry screen-check static-check noise-check docker-build docker-check app demo-gif clean
 
 install:
 	$(PY) -m venv $(VENV)
@@ -110,6 +110,13 @@ ATTACK_ARGS = --splits injection --patterns $(PATTERNS) --runs $(RUNS) $(if $(MO
 
 screen-check:
 	$(BIN)/python evals/screen_check.py
+
+# ---- Static engine (keyless scanner)
+static-check:
+	$(BIN)/python evals/static_check.py
+
+noise-check:
+	$(BIN)/python evals/noise_check.py
 
 attack-dry:
 	$(BIN)/python evals/run_evals.py $(ATTACK_ARGS) --dry-run

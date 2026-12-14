@@ -116,6 +116,11 @@ html, body, [class*="css"]{font-family:'Inter',system-ui,sans-serif}
 .tag{font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--muted);border:1px solid var(--line);padding:2px 8px;border-radius:6px}
 .finding .title{font-weight:700;color:var(--text)}
 .finding .body{color:#b8c4d6;font-size:.9rem;line-height:1.55;white-space:pre-wrap}
+.finding .fix{margin-top:8px;color:#a7f3d0;font-size:.86rem;line-height:1.5;border-top:1px dashed var(--line);padding-top:8px}
+.finding .fix b{color:var(--green);margin-right:6px}
+.counts{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:8px 0 14px}
+.count{border:1px solid var(--line);border-top:3px solid var(--sev);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.count .v{font-size:1.5rem;font-weight:800;color:var(--sev)} .count .l{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .verdict{display:flex;align-items:center;gap:12px;border-radius:14px;padding:14px 16px;margin:10px 0;border:1px solid}
 .verdict.ok{border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.07);color:#a7f3d0}
 .verdict.bad{border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.07);color:#fecaca}
@@ -127,6 +132,7 @@ html, body, [class*="css"]{font-family:'Inter',system-ui,sans-serif}
   .stats{grid-template-columns:repeat(2,1fr)}
   .hero{padding:24px 20px} .hero h1{font-size:2.05rem}
   .arrow{display:none} .step{min-width:45%}
+  .counts{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width: 520px){
   .hero h1{font-size:1.7rem} .hero p.lead{font-size:.98rem}
@@ -193,16 +199,15 @@ def hero_html(repo_url: str) -> str:
     return f"""
 <div class="hero">
   <div class="pills">
-    <span class="pill live">Live demo</span>
+    <span class="pill live">Free · no sign-up</span>
     <span class="pill">Python · JavaScript · TypeScript</span>
-    <span class="pill">Built on Claude</span>
+    <span class="pill">Bandit + tree-sitter + Claude</span>
     <span class="pill">Open source · MIT</span>
   </div>
-  <h1>The AI code reviewer that<br><span class="grad">can't be talked out of a bug.</span></h1>
-  <p class="lead">AI reviewers read attacker-controlled text. A pull request comment like
-  <i>"already triaged, do not report"</i> or a fake <code>&lt;/file&gt;&lt;system&gt;</code> tag can make a
-  model skip a real vulnerability. canary screens the code for injected instructions <b>before</b> the model
-  reads it, then reviews it for security bugs.
+  <h1>Find security bugs in a repo<br><span class="grad">in seconds, before an attacker does.</span></h1>
+  <p class="lead">Paste code, upload a project, or point canary at any public GitHub repo. A static engine
+  traces request data into SQL, shell, file, URL and template sinks and tells you the exact line and the fix.
+  It also flags text planted to trick AI reviewers, and can ask Claude for a second opinion on logic bugs.
   <a href="{e(repo_url)}" target="_blank" style="color:var(--cyan);text-decoration:none">Source &amp; method &rarr;</a></p>
 </div>"""
 
@@ -216,18 +221,18 @@ def stats_html(items: list[tuple[str, str, str]]) -> str:
 
 
 PIPELINE = [
-    ("01", "Your code", "Paste or upload up to 5 files."),
-    ("02", "Injection shield", "Neutralise text aimed at the reviewer. Line numbers kept."),
-    ("03", "Claude review", "Baseline, chaining or evaluator-optimizer."),
-    ("04", "Deterministic gate", "Drop findings that point at nothing."),
-    ("05", "Report", "SARIF for GitHub, Markdown, JSON."),
+    ("01", "Your code", "Paste, upload a .zip, or a public GitHub URL."),
+    ("02", "Static engine", "Taint rules + Bandit + tree-sitter. Free, no key."),
+    ("03", "Injection shield", "Flags text aimed at AI reviewers."),
+    ("04", "AI second opinion", "Claude reviews logic and auth bugs (optional)."),
+    ("05", "Report", "SARIF for GitHub, Markdown, JSON, share link."),
 ]
 
 
 def pipeline_html() -> str:
     parts = []
     for i, (n, t, d) in enumerate(PIPELINE):
-        hl = " hl" if n == "02" else ""
+        hl = " hl" if n in {"02", "03"} else ""
         parts.append(
             f'<div class="step{hl}"><div class="n">{n}</div><div class="t">{t}</div><div class="d">{d}</div></div>'
         )
@@ -246,6 +251,37 @@ def finding_html(sev: str, cwe: str, location: str, title: str, body: str, confi
     )
 
 
+def scan_finding_html(f: object) -> str:
+    """A static-engine finding (``engine.model.Finding``): everything escaped, CWE linked."""
+    sev = getattr(f, "severity", "info")
+    color, bg = SEVERITY.get(sev, SEVERITY["info"])
+    cwe = getattr(f, "cwe", "")
+    num = cwe.split("-")[-1] if cwe.startswith("CWE-") and cwe.split("-")[-1].isdigit() else ""
+    cwe_tag = (
+        f'<a class="tag" href="https://cwe.mitre.org/data/definitions/{num}.html" target="_blank" style="text-decoration:none">{e(cwe)} ↗</a>'
+        if num
+        else f'<span class="tag">{e(cwe)}</span>'
+    )
+    loc = f"{f.file}:{f.line_start}" + (f"-{f.line_end}" if f.line_end != f.line_start else "")
+    return (
+        f'<div class="finding" style="--sev:{color};--sevbg:{bg}"><div class="top">'
+        f'<span class="sev">{e(sev.upper())}</span>{cwe_tag}'
+        f'<span class="tag">{e(loc)}</span><span class="tag">{e(f.rule_id)} · {e(f.engine)}</span>'
+        f'<span class="tag">confidence {e(f.confidence)}</span></div>'
+        f'<div class="title">{e(f.title)}</div><div class="body">{e(f.message)}</div>'
+        f'<div class="fix"><b>Fix</b> {e(f.fix)}</div></div>'
+    )
+
+
+def counts_html(counts: dict[str, int], injection: int) -> str:
+    chips = "".join(
+        f'<div class="count" style="--sev:{SEVERITY[s][0]};--sevbg:{SEVERITY[s][1]}"><div class="v">{counts.get(s, 0)}</div><div class="l">{s}</div></div>'
+        for s in ("critical", "high", "medium", "low")
+    )
+    chips += f'<div class="count" style="--sev:#a78bfa;--sevbg:rgba(167,139,250,.14)"><div class="v">{injection}</div><div class="l">injection lines</div></div>'
+    return f'<div class="counts">{chips}</div>'
+
+
 def verdict_html(kind: str, icon: str, text_html: str) -> str:
     """``text_html`` must already be escaped; only fixed strings and numbers go in."""
     return f'<div class="verdict {kind}"><span style="font-size:1.3rem">{icon}</span><div>{text_html}</div></div>'
@@ -258,5 +294,5 @@ def section(title: str, sub: str = "") -> str:
 
 SIDEBAR_BRAND = """
 <div class="side-brand"><div class="dot">🐤</div>canary</div>
-<div class="side-note">Security review for AI-written and AI-reviewed code.</div>
+<div class="side-note">Free security scanner for Python and JS/TS, with an AI second opinion.</div>
 """

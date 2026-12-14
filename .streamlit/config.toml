@@ -1,6 +1,6 @@
 # Streamlit settings for the public app. Read by `streamlit run` and by Streamlit Community Cloud.
 [server]
-maxUploadSize = 1            # MB; the app's own limit (40,000 chars per file) is stricter
+maxUploadSize = 10           # MB, for zipped projects; the scanner applies its own file and size limits
 enableXsrfProtection = true
 
 [client]

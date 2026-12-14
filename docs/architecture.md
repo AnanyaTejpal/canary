@@ -357,11 +357,16 @@ no new review logic, so what the app does is what the benchmark measured.
 
 Decisions for a public deployment:
 
-* **Bring your own key, and no owner key.** A public app with the owner's key
-  is an open credit card. The key is passed straight to `anthropic.Anthropic(api_key=...)`
-  for one review. It is never read from the environment or from Streamlit
-  secrets, never traced, and never included in an error message: API errors are
-  mapped to fixed messages, with the exception chain suppressed.
+* **Bring your own key, or a capped owner key.** A visitor's key is passed
+  straight to `anthropic.Anthropic(api_key=...)` for one review, never traced,
+  and never included in an error message: API errors are mapped to fixed
+  messages, with the exception chain suppressed. An owner key is read from
+  Streamlit Secrets only (`app/demo_key.py`) and spent under layered limits:
+  Haiku only, a per-review `BudgetGuard`, per-session and per-visitor counts,
+  and global daily and monthly caps in a file ledger that reserves the worst
+  case before a call and settles afterwards (process lock + `flock`, atomic
+  rename). Because the Streamlit Cloud disk resets on restart, the deploy guide
+  makes an Anthropic Console workspace spend limit the hard ceiling.
 * **One `BudgetGuard` per browser session**, capped at $2. Output is limited to
   8,000 tokens per call, so a single worst-case reservation stays small.
 * **Only the patterns that need no tools.** These are baseline, chaining and
@@ -370,6 +375,43 @@ Decisions for a public deployment:
 * **Untrusted text is never rendered as HTML or markdown.** Code is HTML-escaped
   before it is highlighted. Model explanations are shown as plain text,
   because a review can echo attacker text such as a phishing link.
-* **No invented numbers.** The benchmark tab computes the shield check live
-  from the dataset, and shows the pattern tables only once an eval has written
-  `RESULTS.md`.
+* **No invented numbers.** The hero and benchmark tab compute the static
+  engine's score and the shield check live from the dataset, and show the
+  pattern tables only once an eval has written `RESULTS.md`.
+
+## Static scan engine
+
+`secure_review/engine/` is the keyless scanner the app leads with. It never
+executes scanned code.
+
+* `python_rules.py`: an intra-procedural taint pass over the `ast`. Sources are
+  Flask/Django request attributes and non-`int` route parameters; taint follows
+  assignments, f-strings, `+`, `%`, `.format()` and loops; `int()`,
+  `secure_filename`, upper-case allow-list lookups, validator-named helpers and
+  `if x not in ALLOWED: abort()` clear it. Sinks: SQL, templates, outbound URLs,
+  redirects, file paths (unless the function checks containment), archive
+  entries, JWT without verification, XML parser flags, logging of secrets.
+* `bandit_runner.py`: Bandit on a private temp dir, mapped to the same
+  `Finding` type, with import-only and noisy checks skipped and checks the taint
+  rules do better (string-built SQL, XML imports) left to them.
+* `js_rules.py`: the same idea on a tree-sitter tree for JS, JSX, TS and TSX,
+  with call-result taint limited to known pass-through functions so helper
+  return values don't spread false taint. Plus shape rules: `jwt.decode` in a
+  function that never verifies, `Math.random` for tokens, nested-quantifier
+  regexes, recursive merges without a `__proto__` guard, literal secrets.
+* `scanner.py`: limits (files, characters, deadline), per-file error isolation,
+  cross-engine de-duplication by file, nearby line and CWE family (canary's
+  rule wins, since it carries the taint path), downgrading findings in test
+  code, and a stricter use of the injection shield for human-facing reports
+  (comment and docstring lines only; the broad "return only…" rule needs a
+  second signal in the same file).
+* `github.py`: strict URL parsing so a request can only go to
+  `codeload.github.com`; a streamed, size-capped, time-limited, no-redirect
+  download; in-memory tar reading that ignores links and devices; the commit
+  SHA from the pax header, so share links re-scan the exact commit.
+* `export.py`: SARIF 2.1.0 with `security-severity` so GitHub code scanning
+  sorts findings, plus Markdown and JSON.
+
+Measured two ways, both by scripts: `make static-check` (the labeled dataset,
+a training-set score since the rules were written with it in view) and
+`make noise-check` (popular open source the rules never saw).

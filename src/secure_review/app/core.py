@@ -2,16 +2,16 @@
 
 Safety rules for a public deployment:
 
-* **Bring your own key.** The key is passed straight into an SDK client for a
+* **Keys.** A visitor's own key is passed straight into an SDK client for a
   single request. It is never written to disk, logged, traced or put in an
-  error message. The app has no key of its own, so a visitor can never spend
-  the owner's money.
+  error message. The optional owner key (the free demo) comes from Streamlit
+  Secrets only and is spent under the caps in ``demo_key.py``.
 * **Per-session budget.** One ``BudgetGuard`` per browser session. Every call
   reserves its worst-case cost first, so a session cannot overshoot its cap,
   even if the pattern runs workers in parallel.
-* **Bounded input.** Pasted or uploaded text only: a few files, a size limit,
-  known source extensions, UTF-8 only. No URLs, no repo cloning, no tools that
-  touch the server's filesystem.
+* **Bounded input.** A few files, a size limit, known source extensions, UTF-8
+  only. The model gets no tools that touch the server's filesystem. (Repository
+  download for the static scanner lives in ``engine/github.py``.)
 * **Shield first.** The rule screen runs before any model sees the code, so
   injected instructions are neutralised before the review.
 * **No traces on disk.** The tracer keeps events in memory for the cost
