@@ -1,14 +1,14 @@
-# Part 1 targets. eval / attack / docker targets arrive in Parts 7, 8 and 10.
+# Targets for install, checks, single-pattern runs, evals (Part 7), attacks (Part 8) and the LangGraph port (Part 9).
 PY ?= python3.11
 VENV ?= .venv
 BIN := $(VENV)/bin
 
-.PHONY: install lint format test check validate smoke baseline augmented chaining routing sectioning voting orchestrator evaluator agent eval eval-dry eval-smoke results attack attack-dry screen-check clean
+.PHONY: install lint format test check validate smoke baseline augmented chaining routing sectioning voting orchestrator evaluator agent evaluator-lg mermaid eval eval-dry eval-smoke results attack attack-dry screen-check clean
 
 install:
 	$(PY) -m venv $(VENV)
 	$(BIN)/pip install --upgrade pip
-	$(BIN)/pip install -r requirements.lock
+	$(BIN)/pip install -r requirements.lock -r requirements-langgraph.lock
 	$(BIN)/pip install --no-deps -e .
 
 lint:
@@ -60,6 +60,13 @@ evaluator:
 
 agent:
 	$(BIN)/python -m secure_review.patterns.agent evals/datasets/code/$(CASE) $(if $(MODEL),--model $(MODEL),) $(if $(AUTO),--auto-approve,)
+
+# LangGraph port (Part 9): same pattern, graph orchestration. Parity tests in tests/test_langgraph_port.py.
+evaluator-lg:
+	$(BIN)/python -m secure_review.langgraph_port.evaluator_graph evals/datasets/code/$(CASE) $(if $(MODEL),--model $(MODEL),)
+
+mermaid:
+	$(BIN)/python -m secure_review.langgraph_port.evaluator_graph --mermaid
 
 # ---- Evaluation (Part 7). Every target prints a cost estimate first.
 # make eval-dry MODEL=claude-opus-5-5                 estimate only, no API calls

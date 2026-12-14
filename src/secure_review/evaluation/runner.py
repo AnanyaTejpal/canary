@@ -74,6 +74,14 @@ PATTERNS: dict[str, ReviewFn] = {
 }
 
 
+try:  # optional extra: pip install -e ".[langgraph]"
+    from secure_review.langgraph_port import evaluator_graph
+
+    PATTERNS["evaluator_langgraph"] = lambda c, f, cl, m: evaluator_graph.review(c.case_id, f, cl, model=m)
+except ImportError:  # pragma: no cover - exercised only without the extra
+    pass
+
+
 def case_kind(case: Case) -> str:
     """'repo' for multi-file mini-repos, otherwise the label split."""
     return "repo" if "-repo-" in case.case_id else case.label.split.value

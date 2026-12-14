@@ -7,12 +7,13 @@ the Anthropic SDK, measured against a single well-prompted call on a labeled
 vulnerability dataset, then attacked with prompt injections hidden in the code it
 reviews.
 
-> **Status: Part 8 of 10.** Core and wrapper (1); baseline, dataset, matcher, metrics (2);
+> **Status: Part 9 of 10.** Core and wrapper (1); baseline, dataset, matcher, metrics (2);
 > tools, augmented loop, chaining (3); routing, sectioning, voting (4);
 > orchestrator-workers on multi-file repos and evaluator-optimizer (5);
 > autonomous agent with iteration, budget and stall limits plus a human checkpoint (6);
 > 60-case dataset, eval runner, cost estimator, results tables (7);
-> 16 prompt-injection cases, attacked/control harness and an input screen (8). No results yet.
+> 16 prompt-injection cases, attacked/control harness and an input screen (8);
+> LangGraph port of the evaluator-optimizer with parity tests, and a write-up (9). No results yet.
 > Every number in this README will come from scripts in this repo.
 
 ## Quickstart
@@ -85,7 +86,6 @@ src/secure_review/
   patterns/evaluator.py   generator proposes, evaluator confirms / revises / rejects each finding
   patterns/agent.py       model-driven loop: plan, read, record/retract, finish -> human checkpoint -> gate
 data/cwe_summaries.json   local CWE catalogue for lookup_cwe (own summaries)
-  patterns/ defense/ langgraph_port/   (Parts 2 to 9)
 evals/datasets/code/      reviewed code, one dir per case (no answers in here)
 evals/datasets/labels/    ground truth JSON per case
 evals/validate_labels.py  schema + line + anchor + leak checks
@@ -97,6 +97,9 @@ docs/SCOPE.md             scope critique, licences, cost estimate
 docs/LABELING.md          how to label without leaking answers
 docs/EVALUATION.md        matching rule and metric definitions
 docs/INJECTION.md         threat model, attack cases, metrics, defense and its limits
+docs/LANGGRAPH.md         plain Python vs LangGraph for the evaluator-optimizer
+docs/WRITEUP.md           draft write-up with [FILL] slots for measured results
+src/secure_review/langgraph_port/   LangGraph port (optional extra: .[langgraph])
 src/secure_review/defense/screen.py   rule + model screen and neutraliser
 evals/screen_check.py     offline detector check (no API calls)
 ```
@@ -128,6 +131,16 @@ make results README=1
 <!-- injection:start -->
 _No results yet. Written by `python evals/report.py <eval-id> --update-readme` from a full `make attack` run._
 <!-- injection:end -->
+
+## Framework comparison: LangGraph
+
+The evaluator-optimizer is ported to LangGraph 1.3.3 (`make evaluator-lg`,
+`make mermaid`) and tested for identical behaviour against the plain version.
+Result: 123 vs 68 lines of orchestration, 25 extra packages, and one new bug
+class. A framework earns its place with durable state, mid-run human
+interrupts and streaming, which this pipeline doesn't need. Full comparison:
+[docs/LANGGRAPH.md](docs/LANGGRAPH.md). Draft write-up of the whole project:
+[docs/WRITEUP.md](docs/WRITEUP.md).
 
 ## Licence
 

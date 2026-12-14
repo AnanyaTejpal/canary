@@ -20,6 +20,10 @@ dev = [
   "pytest==9.2.0",
   "ruff==0.17.7",
 ]
+# Part 9 only: the LangGraph port of the evaluator-optimizer. The core package does not need it.
+langgraph = [
+  "langgraph==1.3.3",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

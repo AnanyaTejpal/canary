@@ -309,3 +309,13 @@ number can be traced to raw records; traces are git-ignored.
   screen hide the vulnerable line.
 
 See [INJECTION.md](INJECTION.md).
+
+## Part 9: LangGraph port
+
+`langgraph_port/evaluator_graph.py` rebuilds the evaluator-optimizer's
+orchestration as a `StateGraph`: a `generate` node, a `Send` fan-out to a
+compiled `refine` subgraph per proposal (evaluate ⇄ revise with a round cap),
+and a `finalize` join. It reuses the same prompts, `evaluate`/`revise`, the
+LLM wrapper and the gate, so the only variable is orchestration. It is an
+optional extra, registered in the runner as `evaluator_langgraph` (opt-in,
+not part of `--patterns all`). See [LANGGRAPH.md](LANGGRAPH.md).

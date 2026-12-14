@@ -21,7 +21,9 @@ from secure_review.evaluation.runner import (
     sample_cases,
 )
 
-DEFAULT_PATTERNS = list(PATTERNS)
+# The LangGraph port is opt-in (--patterns evaluator,evaluator_langgraph): it is a
+# parity check of orchestration, not a new pattern, so "all" leaves it out.
+DEFAULT_PATTERNS = [p for p in PATTERNS if p != "evaluator_langgraph"]
 
 
 def _patterns(arg: str | None) -> list[str]:

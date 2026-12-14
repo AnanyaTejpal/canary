@@ -147,6 +147,7 @@ PLANS: dict[str, Plan] = {
     "voting": _voting,
     "orchestrator": _orchestrator,
     "evaluator": _evaluator,
+    "evaluator_langgraph": _evaluator,  # same calls, different orchestration
     "agent": _growing_loop(agent.SYSTEM, json.dumps(agent.AGENT_TOOLS), AGENT_TURNS),
 }
 
