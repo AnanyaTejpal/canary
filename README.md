@@ -13,6 +13,8 @@ JavaScript/TypeScript for security bugs, and it screens the code for injected
 instructions **before** the model reads it. Line numbers are kept intact, so
 the findings still point at the right code.
 
+![canary web app home](docs/img/app-home.png)
+
 ![Attack lab: the injected triage note is neutralised before the reviewer reads the file](docs/img/app-attack-lab.png)
 
 | In the app | Needs a key? |

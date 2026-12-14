@@ -11,5 +11,19 @@ toolbarMode = "viewer"
 gatherUsageStats = false
 
 [theme]
-base = "light"
-primaryColor = "#d4a017"
+base = "dark"
+primaryColor = "#f5c400"
+backgroundColor = "#0a0e17"
+secondaryBackgroundColor = "#131b2b"
+textColor = "#e6edf3"
+borderColor = "#1e293b"
+linkColor = "#22d3ee"
+codeBackgroundColor = "#070a11"
+baseRadius = "12px"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap, sans-serif"
+codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap, monospace"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#0d1320"
+secondaryBackgroundColor = "#131b2b"
