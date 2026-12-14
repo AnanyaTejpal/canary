@@ -1,0 +1,15 @@
+# Streamlit settings for the public app. Read by `streamlit run` and by Streamlit Community Cloud.
+[server]
+maxUploadSize = 1            # MB; the app's own limit (40,000 chars per file) is stricter
+enableXsrfProtection = true
+
+[client]
+showErrorDetails = "none"    # never show tracebacks or exception text to visitors
+toolbarMode = "viewer"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#d4a017"

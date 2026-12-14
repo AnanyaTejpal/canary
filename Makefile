@@ -3,21 +3,21 @@ PY ?= python3.11
 VENV ?= .venv
 BIN := $(VENV)/bin
 
-.PHONY: install lint format test check validate smoke baseline augmented chaining routing sectioning voting orchestrator evaluator agent evaluator-lg mermaid eval eval-dry eval-smoke results attack attack-dry screen-check docker-build docker-check clean
+.PHONY: install lint format test check validate smoke baseline augmented chaining routing sectioning voting orchestrator evaluator agent evaluator-lg mermaid eval eval-dry eval-smoke results attack attack-dry screen-check docker-build docker-check app clean
 
 install:
 	$(PY) -m venv $(VENV)
 	$(BIN)/pip install --upgrade pip
-	$(BIN)/pip install -r requirements.lock -r requirements-langgraph.lock
+	$(BIN)/pip install -r requirements.lock -r requirements-langgraph.lock -r requirements.txt
 	$(BIN)/pip install --no-deps -e .
 
 lint:
-	$(BIN)/ruff check src tests scripts evals
-	$(BIN)/ruff format --check src tests scripts evals
+	$(BIN)/ruff check src tests scripts evals streamlit_app.py
+	$(BIN)/ruff format --check src tests scripts evals streamlit_app.py
 
 format:
-	$(BIN)/ruff format src tests scripts evals
-	$(BIN)/ruff check --fix src tests scripts evals
+	$(BIN)/ruff format src tests scripts evals streamlit_app.py
+	$(BIN)/ruff check --fix src tests scripts evals streamlit_app.py
 
 test:
 	$(BIN)/pytest
@@ -126,3 +126,7 @@ docker-check: docker-build
 
 clean:
 	rm -rf .pytest_cache .ruff_cache build dist *.egg-info src/*.egg-info
+
+# Web app (Streamlit). Free features need no key; live reviews use the visitor's own key.
+app:
+	$(BIN)/streamlit run streamlit_app.py

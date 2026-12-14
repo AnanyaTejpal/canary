@@ -34,12 +34,12 @@ jobs:
             requirements-langgraph.lock
       - name: Install pinned dependencies
         run: |
-          python -m pip install -r requirements.lock -r requirements-langgraph.lock
+          python -m pip install -r requirements.lock -r requirements-langgraph.lock -r requirements.txt
           python -m pip install --no-deps -e .
       - name: Lint
         run: |
-          ruff check src tests scripts evals
-          ruff format --check src tests scripts evals
+          ruff check src tests scripts evals streamlit_app.py
+          ruff format --check src tests scripts evals streamlit_app.py
       - name: Tests (LLM mocked, no API key)
         run: pytest
         env:

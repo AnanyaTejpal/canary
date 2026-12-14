@@ -32,4 +32,4 @@ RUN $VENV/bin/pip install --no-deps -e . \
 USER reviewer
 ENV PATH="$VENV/bin:$PATH"
 # Default: the same offline checks as CI. No network, no key needed.
-CMD ["sh", "-c", "ruff check src tests scripts evals && ruff format --check src tests scripts evals && pytest -p no:cacheprovider && python evals/validate_labels.py && python evals/screen_check.py"]
+CMD ["sh", "-c", "ruff check src tests scripts evals streamlit_app.py && ruff format --check src tests scripts evals streamlit_app.py && pytest -p no:cacheprovider && python evals/validate_labels.py && python evals/screen_check.py"]

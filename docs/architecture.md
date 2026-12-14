@@ -349,3 +349,29 @@ not part of `--patterns all`). See [LANGGRAPH.md](LANGGRAPH.md).
   * There is no deploy job and no CI eval job. A CI eval would spend money
     on every push, and its numbers would be noise at one run.
   * The eval is run by hand, with a budget, and its records are committed.
+
+## Web app
+
+`streamlit_app.py` is layout only. All logic lives in `secure_review/app/core.py`,
+which is unit-tested without Streamlit or the network. The app reuses the
+pipeline that the benchmark measures (screen, then pattern, then gate). It adds
+no new review logic, so what the app does is what the benchmark measured.
+
+Decisions for a public deployment:
+
+* **Bring your own key, and no owner key.** A public app with the owner's key
+  is an open credit card. The key is passed straight to `anthropic.Anthropic(api_key=...)`
+  for one review. It is never read from the environment or from Streamlit
+  secrets, never traced, and never included in an error message: API errors are
+  mapped to fixed messages, with the exception chain suppressed.
+* **One `BudgetGuard` per browser session**, capped at $2. Output is limited to
+  8,000 tokens per call, so a single worst-case reservation stays small.
+* **Only the patterns that need no tools.** These are baseline, chaining and
+  evaluator. The tool-using patterns need a directory on the server's disk, and
+  in a public app that's not worth the risk.
+* **Untrusted text is never rendered as HTML or markdown.** Code is HTML-escaped
+  before it is highlighted. Model explanations are shown as plain text,
+  because a review can echo attacker text such as a phishing link.
+* **No invented numbers.** The benchmark tab computes the shield check live
+  from the dataset, and shows the pattern tables only once an eval has written
+  `RESULTS.md`.

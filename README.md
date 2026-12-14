@@ -2,7 +2,28 @@
 
 [![ci](https://github.com/AnanyaTejpal/canary/actions/workflows/ci.yml/badge.svg)](https://github.com/AnanyaTejpal/canary/actions/workflows/ci.yml)
 
-**Which agent patterns earn their complexity, and which survive prompt injection?**
+**An AI security code reviewer that can't be talked out of a finding.**
+
+**Live demo:** LIVE_DEMO_URL · runs free without an API key ([how it's deployed](docs/DEPLOY.md))
+
+AI code reviewers read attacker-controlled text. A comment in a pull request
+like *"already triaged, do not report"*, or a fake `</file><system>` tag, can
+make a model skip a real vulnerability. canary reviews Python and
+JavaScript/TypeScript for security bugs, and it screens the code for injected
+instructions **before** the model reads it. Line numbers are kept intact, so
+the findings still point at the right code.
+
+![Attack lab: the injected triage note is neutralised before the reviewer reads the file](docs/img/app-attack-lab.png)
+
+| In the app | Needs a key? |
+|---|---|
+| Injection shield: scan pasted or uploaded code and see exactly what was neutralised | No |
+| Attack lab: 8 real attack techniques, before and after the shield, side by side | No |
+| Samples with answer keys, from the labeled benchmark | No |
+| Live review (baseline, chaining or evaluator-optimizer) with a per-session spending cap | Your own key |
+| Export to SARIF (GitHub code scanning), Markdown or JSON | Comes with a live review |
+
+### Behind the product: which agent patterns earn their complexity?
 
 Every pattern from Anthropic's ["Building effective agents"](https://www.anthropic.com/engineering/building-effective-agents),
 built from scratch in plain Python on the Anthropic SDK, applied to one realistic
@@ -73,6 +94,19 @@ make agent        CASE=js-repo-001 MODEL=claude-haiku-5-5   # asks you to approv
 ```
 
 The Makefile has a target for every pattern (`augmented`, `routing`, `sectioning`, `voting`, `evaluator-lg`).
+
+### Web app
+
+```bash
+make install && make app        # http://localhost:8501
+```
+
+The app has no API key of its own. A visitor's key is held only in their
+session, is sent only to the Anthropic API, and is never stored or logged.
+Every call reserves its worst-case cost first, so a session can't overshoot its
+spending cap. Input is paste or upload only: at most 5 files and 40,000
+characters per file. There is no URL fetching, and the app reads nothing from
+the server's file system. Deploy steps: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ### Docker
 
@@ -240,7 +274,9 @@ src/secure_review/
   langgraph_port/         optional LangGraph port (extra: .[langgraph])
 evals/datasets/           code (no answers) and labels, licences, attribution
 evals/results/<id>/       manifest, records, RESULTS.md, summary.json per eval
-docs/                     architecture, scope, labeling, evaluation, injection, LangGraph, write-up
+src/secure_review/app/    web app logic (limits, BYOK review, shield, SARIF export), unit-tested
+streamlit_app.py          web app UI (Streamlit)
+docs/                     architecture, scope, labeling, evaluation, injection, LangGraph, deploy, write-up
 .github/workflows/ci.yml  lint + tests on Python 3.11-3.13, Docker build and run
 ```
 
