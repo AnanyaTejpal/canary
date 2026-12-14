@@ -13,7 +13,9 @@ JavaScript/TypeScript for security bugs, and it screens the code for injected
 instructions **before** the model reads it. Line numbers are kept intact, so
 the findings still point at the right code.
 
-![canary web app home](docs/img/app-home.png)
+![canary demo: hero, attack lab before and after the shield, try-your-own injection, benchmark](docs/img/demo.gif)
+
+<sub>Recorded with `make demo-gif` (Playwright + ffmpeg) against the free features. No API key involved.</sub>
 
 ![Attack lab: the injected triage note is neutralised before the reviewer reads the file](docs/img/app-attack-lab.png)
 

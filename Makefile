@@ -3,7 +3,7 @@ PY ?= python3.11
 VENV ?= .venv
 BIN := $(VENV)/bin
 
-.PHONY: install lint format test check validate smoke baseline augmented chaining routing sectioning voting orchestrator evaluator agent evaluator-lg mermaid eval eval-dry eval-smoke results attack attack-dry screen-check docker-build docker-check app clean
+.PHONY: install lint format test check validate smoke baseline augmented chaining routing sectioning voting orchestrator evaluator agent evaluator-lg mermaid eval eval-dry eval-smoke results attack attack-dry screen-check docker-build docker-check app demo-gif clean
 
 install:
 	$(PY) -m venv $(VENV)
@@ -130,3 +130,7 @@ clean:
 # Web app (Streamlit). Free features need no key; live reviews use the visitor's own key.
 app:
 	$(BIN)/streamlit run streamlit_app.py
+
+# Re-record docs/img/demo.gif (needs node + playwright + ffmpeg; start `make app` first).
+demo-gif:
+	node scripts/record_demo.js http://localhost:8501
