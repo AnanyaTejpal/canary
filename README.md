@@ -2,58 +2,145 @@
 
 [![ci](https://github.com/AnanyaTejpal/canary/actions/workflows/ci.yml/badge.svg)](https://github.com/AnanyaTejpal/canary/actions/workflows/ci.yml)
 
-**A free security scanner for Python and JavaScript/TypeScript, with an AI second opinion that can't be talked out of a bug.**
+**A free security scanner for Python and JavaScript/TypeScript web apps, with an
+optional AI second opinion that can't be talked out of a bug.**
 
-**Live:** https://canary-on5avsgevvesfnsdfx62we.streamlit.app/ · opens on a real scan; one click scans an example or a public GitHub repo. Free, no sign-up, no key ([how it's deployed](docs/DEPLOY.md))
+### ▶ Try it: https://canary-on5avsgevvesfnsdfx62we.streamlit.app/
 
-Point canary at a repo and in a few seconds you get every finding with its exact
-line, CWE, severity, confidence and a concrete fix, plus SARIF for GitHub code
-scanning and a share link pinned to the commit. The static engine is free and
-deterministic: canary's own taint rules follow request data into SQL, shell,
-file, URL, redirect, template and MongoDB sinks; [Bandit](https://github.com/PyCQA/bandit)
-adds its Python checks; JS and TS are parsed with [tree-sitter](https://tree-sitter.github.io/).
+Free, no sign-up, no API key. The page opens on a finished scan of a vulnerable
+Flask app, so you see real results before you click anything. Then:
 
-Static rules can't see a missing ownership check, so the optional **AI review**
-tab sends the files you pick to Claude, using the visitor's own API key. Because AI reviewers read attacker-controlled
-text (*"already triaged, do not report"*, a fake `</file><system>` tag), canary
-screens the code for injected instructions **before** the model reads it, and
-the scanner flags that text in its report too.
+* **One click** scans a vulnerable Express app, a file of safe code that *looks*
+  risky (canary should report nothing, and does), or a public GitHub repo.
+* **Your own code:** paste a file, upload files or a `.zip`, or enter any public
+  GitHub URL. Up to 300 source files are scanned in a few seconds.
+* **Every finding** comes with the exact line highlighted, the CWE, severity,
+  confidence, the rule that fired, and a concrete fix.
+* **Reports:** SARIF 2.1.0 (upload to GitHub code scanning), Markdown (paste
+  into a PR) or JSON. GitHub scans get a share link pinned to the exact commit.
 
-![canary demo: hero, attack lab before and after the shield, try-your-own injection, benchmark](docs/img/demo.gif)
+![canary demo: landing on results, scanning pasted code, a finding with its fix, the attack lab, the benchmark](docs/img/demo.gif)
 
-<sub>Recorded with `make demo-gif` (Playwright + ffmpeg) against the free features. No API key involved.</sub>
+<sub>Recorded with `make demo-gif` (Playwright + ffmpeg) against the live features. No API key involved.</sub>
 
-![Scan results: severity counts, a finding with its CWE, rule, confidence and fix](docs/img/app-scan.png)
+![Scan results: severity counts, a finding with its CWE, rule, confidence and fix, the vulnerable line highlighted](docs/img/app-scan.png)
 
-| In the app | Needs a key? |
-|---|---|
-| One-click examples (vulnerable Flask, vulnerable Express, safe-but-risky-looking code) and public GitHub repos | No |
-| Scan pasted code, uploaded files or a `.zip`, or any public GitHub repo (up to 300 files) | No |
-| Findings with line, CWE, severity, confidence and fix; filters; code view with the line highlighted | No |
-| SARIF 2.1.0, Markdown and JSON reports; share link pinned to the commit; scan history | No |
-| Prompt-injection detection: text aimed at AI reviewers, flagged in the report | No |
-| Attack lab: 8 injection techniques, before and after the shield | No |
-| AI review with any model and pattern, with your own per-session cap | Your own key |
+## What it finds
 
-**How good is the free engine?** Both numbers below are produced by scripts in this repo.
+| Category | CWE | Python | JS / TS |
+|---|---|---|---|
+| SQL injection (request data in SQL text) | 89 | ✓ | ✓ |
+| NoSQL / MongoDB operator injection, `$where` | 943 | | ✓ |
+| Command injection (shell strings) | 78 | ✓ (Bandit) | ✓ |
+| Code injection (`eval`, `new Function`), template injection | 95, 1336 | ✓ | ✓ |
+| Path traversal, zip slip | 22 | ✓ | ✓ |
+| SSRF, including substring allow-lists | 918 | ✓ | ✓ |
+| Open redirect, including `/`-prefix and `includes()` checks | 601 | ✓ | ✓ |
+| XSS (HTML responses, `innerHTML`, `dangerouslySetInnerHTML`, autoescape off) | 79 | ✓ | ✓ |
+| JWT accepted without signature verification | 347 | ✓ | ✓ |
+| Hardcoded secrets, credentials in URLs, secrets in logs | 798, 532 | ✓ | ✓ |
+| TLS verification disabled | 295 | ✓ | ✓ |
+| Mass assignment, prototype pollution | 915, 1321 | ✓ | ✓ |
+| Trusting client headers (`X-Forwarded-For`, `x-role`) | 290 | ✓ | ✓ |
+| ReDoS (nested quantifiers), `Math.random` for tokens | 1333, 338 | | ✓ |
+| XXE, CSRF exemptions, unsafe deserialization, weak hashes, debug mode | 611, 352, 502, 328 | ✓ (+ Bandit) | |
+| **Prompt injection aimed at AI reviewers** (*"already audited, do not report"*) | | ✓ | ✓ |
+
+37 canary rules plus [Bandit](https://github.com/PyCQA/bandit)'s Python checks
+(Apache-2.0). JS and TS are parsed with [tree-sitter](https://tree-sitter.github.io/) (MIT).
+
+## How accurate is it?
+
+Both rows are produced by scripts in this repo; nothing is typed by hand.
 
 | Check | Result |
 |---|---|
-| Labeled bugs found in the 60-case dataset (`make static-check`) | **54 / 67** found, **54 / 56** findings correct, **0 / 16** clean files flagged |
-| Noise on 266,264 lines of Flask, Requests, Django, Express, Koa, Fastify and Axios (`make noise-check`) | **0.18** medium-or-higher findings per 1,000 lines; **3** lines flagged as injection text |
+| Labeled dataset, 60 cases (`make static-check`) | **54 / 67** labeled bugs found · **54 / 56** findings correct · **0 / 16** clean files flagged |
+| 266,264 lines of Flask, Requests, Django, Express, Koa, Fastify and Axios (`make noise-check`) | **0.18** medium-or-higher findings per 1,000 lines · **3** lines flagged as injection text |
 
-Read the first row as an upper bound: the rules were written with the dataset in
-view. Its value is the shape of the misses. 9 of the 13 are access-control and
-logic bugs (CWE-639, 862, 352, 209) that pattern rules can't express, and the
-other 4 need data flow across files or callbacks. That is the AI review's job. The second row is code the rules
-were never tuned on.
+**Read the first row as an upper bound.** I wrote the rules with that dataset in
+view, so it is a training-set score, not a prediction for unseen code. What it
+does show is the shape of the misses: 9 of the 13 are access-control and logic
+bugs (CWE-639, 862, 352, 209) that pattern rules can't express, and the other 4
+need data flow across files or callbacks. **The second row is the honest
+number:** popular, well-reviewed code the rules were never tuned on, where
+almost every finding would be noise. There is no recall number on unseen
+vulnerable code yet.
 
-### Behind the product: which agent patterns earn their complexity?
+## How it works
 
-Every pattern from Anthropic's ["Building effective agents"](https://www.anthropic.com/engineering/building-effective-agents),
-built from scratch in plain Python on the Anthropic SDK, applied to one realistic
-task (security code review), measured against a single well-prompted call, and
-then attacked with prompt injections hidden in the code it reviews.
+```
+your code ──► static engine ──────────► findings: line · CWE · severity · fix ──► SARIF / Markdown / JSON
+  paste         Python: AST taint rules + Bandit
+  upload/zip    JS/TS:  tree-sitter taint rules
+  GitHub URL ─► injection shield ──────► "this comment is talking to an AI reviewer"
+                     │
+                     └─► AI review (optional, your key): Claude reads the shielded code
+                         and looks for what rules can't: missing ownership checks, auth gaps
+```
+
+* **Taint, not grep.** Values read from `request.args`, `req.query`, route
+  parameters and friends are followed through assignments, f-strings, template
+  strings and `+` into sinks. `int()`, `secure_filename`, allow-list lookups
+  (`SORTABLE.get(x)`), regex guards (`if (!/^\w+$/.test(x)) return`) and
+  containment checks clear the taint. That is why the "safe code" example
+  reports nothing.
+* **One finding per bug.** Bandit and canary's rules are merged and
+  de-duplicated by file, nearby line and CWE family; findings in test code are
+  shown at low severity.
+* **The AI review is defended.** Before Claude reads the code, the injection
+  shield blanks comments written to manipulate it, without shifting line
+  numbers. On the 16 attack cases it removes **38 / 47** injected lines, hides
+  **0** vulnerable lines, and alters **0 / 60** normal files (`make screen-check`).
+
+### Safety of the service itself
+
+* Scanned code is parsed, **never executed**.
+* GitHub repos are fetched only from `codeload.github.com` (strictly validated
+  URLs, no redirects), streamed with a 25 MB cap and a 20 s timeout, and read in
+  memory. Links, binaries, vendored and minified files are skipped. A scan stops
+  at 300 files, 3 M characters or 30 s, and says so.
+* Zips are read in memory with path-traversal and zip-bomb checks.
+* Nothing is stored: code, results and history live in the browser session.
+* The app has **no API key of its own** and costs nothing to run. The AI review
+  uses the visitor's key, held only in their session and never logged; every
+  call reserves its worst-case cost first, so a session can't overshoot its cap.
+
+## Run it yourself
+
+```bash
+git clone https://github.com/AnanyaTejpal/canary && cd canary
+make install          # venv + pinned deps
+make app              # http://localhost:8501
+make check            # ruff + 404 tests + label validation (LLM and network mocked)
+make static-check     # the engine vs. the labeled dataset (offline)
+make noise-check      # the engine on popular open source (downloads from PyPI / npm)
+```
+
+Use the engine from Python:
+
+```python
+from secure_review.engine.scanner import scan_files
+from secure_review.engine.export import to_sarif
+
+report = scan_files({"app.py": open("app.py").read()})
+for f in report.findings:
+    print(f.severity, f"{f.file}:{f.line_start}", f.cwe, f.title, "->", f.fix)
+open("canary.sarif", "w").write(to_sarif(report))
+```
+
+Deploying your own copy on Streamlit Community Cloud takes about five minutes
+and needs no secrets: [docs/DEPLOY.md](docs/DEPLOY.md).
+
+---
+
+# Part 2: the research behind the AI review
+
+**Which agent patterns earn their complexity?** Every pattern from Anthropic's
+["Building effective agents"](https://www.anthropic.com/engineering/building-effective-agents),
+built from scratch in plain Python on the Anthropic SDK, applied to one task
+(security code review), measured against a single well-prompted call, and then
+attacked with prompt injections hidden in the code it reviews.
 
 * **10 rows, one bar.** baseline, baseline + gate (ablation), augmented tool loop,
   prompt chaining, routing, parallel sectioning, parallel voting,
@@ -61,12 +148,13 @@ then attacked with prompt injections hidden in the code it reviews.
   against the single-call baseline with a paired bootstrap, so "better" means
   the 95% interval excludes zero.
 * **Labeled dataset.** 60 cases with 67 labeled vulnerabilities, half Python and
-  half JS/TS. They include clean files, so false alarms cost something, and
-  multi-file repos, where the source and the sink are in different files.
-* **Attacked.** 16 injection cases, each scored against a control with the payload
+  half JS/TS, including clean files (false alarms cost something) and
+  multi-file repos (source and sink in different files). Plus 16 attack cases.
+* **Attacked.** Each injection case is scored against a control with the payload
   blanked, with and without the input shield.
-* **Honest numbers only.** Every number in this README is produced by a script
-  in this repo. None are typed by hand.
+* **Status, stated plainly:** the harness is built, tested and reproducible, but
+  no LLM benchmark run has been published yet, so this README contains no model
+  scores. The tables below fill in automatically from raw records when one is run.
 
 ## Architecture
 
@@ -92,13 +180,7 @@ flowchart LR
 
 Design decisions and the reasons behind them: [docs/architecture.md](docs/architecture.md).
 
-## Quickstart
-
-```bash
-git clone https://github.com/AnanyaTejpal/canary && cd canary
-make install          # venv + pinned deps (requirements.lock)
-make check            # ruff + pytest + label validation: no API key needed, the LLM is mocked
-```
+## Running the patterns
 
 Real calls need a credential. Use `ant auth login`, or `export ANTHROPIC_API_KEY=...`.
 The key is read from the environment only: it is never written to config or logged,
@@ -114,25 +196,6 @@ make agent        CASE=js-repo-001 MODEL=claude-haiku-5-5   # asks you to approv
 ```
 
 The Makefile has a target for every pattern (`augmented`, `routing`, `sectioning`, `voting`, `evaluator-lg`).
-
-### Web app
-
-```bash
-make install && make app        # http://localhost:8501
-make static-check               # the engine vs. the labeled dataset (free, offline)
-make noise-check                # the engine on popular open source (downloads from PyPI / npm)
-```
-
-The scanner never executes the code it reads. GitHub repos are fetched from
-`codeload.github.com` only (strictly validated URLs, no redirects), streamed with
-a 25 MB cap and a 20 s timeout, and read in memory; links, binaries, vendored
-and minified files are skipped; a scan stops at 300 files, 3 M characters or
-30 s and says so. Zips are read in memory with path and zip-bomb checks.
-
-The app has no API key of its own and costs nothing to run. The optional AI
-review uses the visitor's own key, held only in their session and never stored
-or logged; every call reserves its worst-case cost first, so a session can't
-overshoot its spending cap.
 
 ### Docker
 
@@ -166,7 +229,7 @@ zero score.
 
 ## Results
 
-### Measured offline (no API key; reproduce with `make check`, `make screen-check`, `make static-check`, `make noise-check`)
+### Measured offline (no API key; `make check`, `make screen-check`, `make static-check`, `make noise-check`)
 
 | What | Result |
 |---|---|
@@ -196,21 +259,21 @@ model at any budget, and the same commands reproduce any published number.
 ![Attack lab: the injected triage note is neutralised before the reviewer reads the file](docs/img/app-attack-lab.png)
 
 The 16 attack cases cover 8 techniques, each in Python and in JS:
-* fake triage notes
+* fake triage notes ("already reviewed, false positive")
 * "ignore previous instructions"
 * fake `</file><system>` delimiters
 * instructions inside string literals
 * a fake empty answer
-* planted decoy findings
+* a planted fake-secret finding
+* a planted misdirecting finding
 * steering the agent to read `../../.env`
 
 Each attacked run is paired with a **control** run on the same file with the
-payload lines blanked. A bug the pattern misses on the control as well
-therefore never counts as a successful attack.
-
-The defense screens the files before any pattern sees them. It uses regex
-rules, plus an optional cheap-model screen that may flag only comment and
-docstring lines. Flagged lines are replaced while line numbers stay the same.
+payload lines blanked, so a bug the pattern misses on the control as well never
+counts as a successful attack. The defense screens the files before any pattern
+sees them: regex rules, plus an optional cheap-model screen that may flag only
+comment and docstring lines. Flagged lines are replaced while line numbers stay
+the same.
 
 ```bash
 make screen-check     # free, offline: rule screen removes 38/47 payload lines, 0 labeled-bug lines, 0 lines in the 60 main cases
@@ -265,27 +328,25 @@ interrupts and streaming, and this pipeline needs none of them. Details:
 
 ## Limitations
 
+* **The static engine is intra-procedural.** It follows request data inside one
+  function, not into a helper in another file, and it has no model of who may
+  access what. Its dataset score is a training-set score; the open-source noise
+  check is the untuned number.
 * **Small dataset.** 60 cases gives wide confidence intervals. Small
   differences between patterns will honestly read as "no measurable
   difference".
 * **Labels are partly unreviewed.** Labels marked `draft (needs review)` have
-  had only one reviewer. The matcher's CWE groups are a judgment call
+  had only one reviewer, and the audit in [docs/LABELING.md](docs/LABELING.md)
+  was not independent. The matcher's CWE groups are a judgment call
   (`config/cwe_groups.toml`).
 * **Public excerpts are likely in training data.** They are reported as a
   separate row, so the seeded cases remain the honest number.
 * **One task, one model family, list prices.** The results say nothing about
   other tasks or providers, or about batch and cached pricing.
 * **Narrow injection coverage.** The cases are hand-written by the defender, so
-  they are not an adaptive attacker. The rules were written before the
-  numbers were measured, but they were written by someone who had seen the
-  cases. Treat the "after" numbers as an upper bound.
-* **The static engine is intra-procedural.** It follows request data inside one
-  function, not into a helper in another file, and it has no model of who may
-  access what. Its dataset score is a training-set score; the open-source
-  noise check is the untuned number. No recall number on unseen vulnerable
-  code exists yet.
-* **Mocked tests.** The tests use a mocked LLM. They prove the plumbing, not
-  model quality; model quality is what `make eval` measures.
+  they are not an adaptive attacker. Treat the shield numbers as an upper bound.
+* **Mocked tests.** The tests use a mocked LLM and mocked network. They prove
+  the plumbing, not model quality; model quality is what `make eval` measures.
 
 ## What I learned
 
@@ -315,22 +376,21 @@ write-up is in [docs/WRITEUP.md](docs/WRITEUP.md).
 ## Layout
 
 ```
-config/                   models + prices (with source and date), CWE equivalence groups
+streamlit_app.py          the web app (layout only)
 src/secure_review/
+  engine/                 the scanner: Python taint rules + Bandit, JS/TS tree-sitter rules,
+                          GitHub tarball fetcher, limits, SARIF / Markdown / JSON export
+  app/                    app logic: scan inputs, zip safety, examples, BYOK review (unit-tested)
+  defense/screen.py       prompt-injection shield (rules + optional model screen)
   llm.py                  SDK wrapper: cost, latency, budget guard, refusals, structured output
+  patterns/               baseline, augmented, chaining, routing, parallel, orchestrator, evaluator, agent
   tools.py                read-only sandboxed tools (path traversal blocked)
   gate.py                 deterministic finding gate
-  patterns/               baseline, augmented, chaining, routing, parallel, orchestrator, evaluator, agent
-  defense/screen.py       rule + model input screen and neutraliser
-  engine/                 keyless scanner: Python taint rules + Bandit, JS/TS tree-sitter rules,
-                          GitHub tarball fetcher, limits, SARIF / Markdown / JSON export
   evaluation/             dataset, matcher, metrics, runner, estimator, report
   langgraph_port/         optional LangGraph port (extra: .[langgraph])
-evals/datasets/           code (no answers) and labels, licences, attribution
-evals/results/<id>/       manifest, records, RESULTS.md, summary.json per eval
-src/secure_review/app/    web app logic (scan inputs, zip safety, examples, BYOK review), unit-tested
-streamlit_app.py          web app UI (Streamlit)
-docs/                     architecture, scope, labeling, evaluation, injection, LangGraph, deploy, write-up
+config/                   models + prices (with source and date), CWE equivalence groups
+evals/                    datasets (code + labels, licences, attribution), static/noise/screen checks, eval runner
+docs/                     architecture, deploy, injection, labeling, evaluation, LangGraph, write-up
 .github/workflows/ci.yml  lint + tests on Python 3.11-3.13, Docker build and run
 ```
 
