@@ -35,6 +35,9 @@ routing_easy_uses_cheap_model = true
 orchestrator_max_tasks = 6       # worker tasks the orchestrator may create per repo
 orchestrator_max_files_per_task = 4
 evaluator_max_rounds = 2         # evaluate -> revise cycles per proposed finding
+agent_max_iterations = 15        # model turns before the agent is stopped
+agent_max_usd_per_target = 0.75  # soft cap per file/repo; the per-run budget stays the hard cap
+agent_stall_repeats = 3          # identical tool calls in a row that count as a stall
 
 [budget]
 per_run_usd = 2.00          # hard cap per run; the guard aborts before a call that could exceed it

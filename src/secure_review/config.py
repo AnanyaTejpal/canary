@@ -54,6 +54,9 @@ class PatternOptions:
     orchestrator_max_tasks: int = 6
     orchestrator_max_files_per_task: int = 4
     evaluator_max_rounds: int = 2
+    agent_max_iterations: int = 15
+    agent_max_usd_per_target: float = 0.75
+    agent_stall_repeats: int = 3
 
 
 @dataclass(frozen=True)

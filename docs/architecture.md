@@ -220,3 +220,48 @@ Structural limit, stated up front: the evaluator can only remove or fix
 proposals, so **its recall is capped by the generator's, which is the
 baseline's**. It is a precision tool. Its cost scales with the number of
 proposals, so it is cheap on clean files and expensive on noisy ones.
+
+## Part 6: the autonomous agent (`patterns/agent.py`)
+
+Every earlier pattern is a **workflow**: the code decides the steps. Here the
+model decides. It gets the sandboxed tools from Part 3 plus four of its own:
+`update_plan` (shown to the human approver), `record_finding`,
+`retract_finding` and `finish`. Only tool calls are recorded. Prose in a
+reply is ignored, and a reply with no tool call gets one nudge.
+
+Stop conditions. Each one is a distinct `meta.stop_reason`, so the eval can
+count how often each fires:
+
+| stop_reason | trigger |
+|---|---|
+| `finished` | model called `finish` |
+| `max_iterations` | `agent_max_iterations` turns used |
+| `stalled` | the same tool call (name + input) repeated `agent_stall_repeats` times in a row |
+| `no_finish` | a second reply in a row with no tool call (after the nudge) |
+| `target_budget` | spend on this target passed `agent_max_usd_per_target` |
+| `model_failure` | refusal, truncation or API error; flagged |
+
+The run-wide `BudgetGuard` from Part 1 still applies on top, so the
+per-target cap stops one runaway repo and the run cap stops the whole eval.
+
+**Human checkpoint.** The checkpoint runs on *every* stop reason, including
+failures, because a partial report is still a report someone may act on.
+`Checkpoint` is a protocol. `InteractiveCheckpoint` shows the plan and findings
+and takes `a` (approve all), `r` (reject the report) or a list of ids to drop, such as `F2 F3`. `auto_approve` is used in evals and
+whenever stdin is not a TTY, and `meta.checkpoint` records which mode ran, so a
+results table can never silently mix human-filtered and unfiltered runs.
+After the checkpoint, the same deterministic gate as chaining runs, so the
+agent is not graded on a weaker filter than the workflows.
+
+Paths: the model sees the repo as `/repo/...` and must record findings with
+those absolute paths. `AgentState.record` strips the prefix and validates the
+result through `Finding`. Validation errors go back to the model as tool
+errors (`is_error`). They are never raised, so one malformed call does not end
+the run.
+
+Honest expectations: the agent is the most expensive pattern per target and the
+least predictable (p95 latency in particular). It should earn its cost only on
+the multi-file cases, where following input across files matters. On the
+single-file seeded cases I expect it to tie the baseline at several times the
+price. Part 7 will show whether that holds.
+

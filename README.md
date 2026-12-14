@@ -7,9 +7,10 @@ the Anthropic SDK, measured against a single well-prompted call on a labeled
 vulnerability dataset, then attacked with prompt injections hidden in the code it
 reviews.
 
-> **Status: Part 5 of 10.** Core and wrapper (1); baseline, dataset, matcher, metrics (2);
+> **Status: Part 6 of 10.** Core and wrapper (1); baseline, dataset, matcher, metrics (2);
 > tools, augmented loop, chaining (3); routing, sectioning, voting (4);
-> orchestrator-workers on multi-file repos and evaluator-optimizer (5). No results yet. Every number in this README will come from scripts in this repo.
+> orchestrator-workers on multi-file repos and evaluator-optimizer (5);
+> autonomous agent with iteration, budget and stall limits plus a human checkpoint (6). No results yet. Every number in this README will come from scripts in this repo.
 
 ## Quickstart (Part 1)
 
@@ -26,6 +27,8 @@ make sectioning CASE=py-seed-006 MODEL=claude-haiku-5-5 # one reviewer per vulne
 make voting CASE=py-seed-006 MODEL=claude-haiku-5-5     # 3 framings, keep findings with >= 2 votes
 make orchestrator CASE=py-repo-001 MODEL=claude-haiku-5-5 # plan from repo map, parallel workers, merge
 make evaluator CASE=py-clean-001 MODEL=claude-haiku-5-5  # propose, challenge each finding, revise or drop
+make agent CASE=js-repo-001 MODEL=claude-haiku-5-5        # agent plans, reads, records; you approve at the end
+make agent CASE=js-repo-001 MODEL=claude-haiku-5-5 AUTO=1 # same, checkpoint auto-approved (non-interactive)
 ```
 
 ## Layout
@@ -48,6 +51,7 @@ src/secure_review/
   patterns/parallel.py    sectioning (8 vulnerability classes) and voting (N framings, threshold)
   patterns/orchestrator.py  repo map -> planner -> parallel workers -> merge
   patterns/evaluator.py   generator proposes, evaluator confirms / revises / rejects each finding
+  patterns/agent.py       model-driven loop: plan, read, record/retract, finish -> human checkpoint -> gate
 data/cwe_summaries.json   local CWE catalogue for lookup_cwe (own summaries)
   patterns/ defense/ langgraph_port/   (Parts 2 to 9)
 evals/datasets/code/      reviewed code, one dir per case (no answers in here)
