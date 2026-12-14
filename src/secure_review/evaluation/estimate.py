@@ -28,6 +28,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from secure_review.config import ModelPricing, Settings
+from secure_review.defense import screen as screen_mod
 from secure_review.evaluation.dataset import Case
 from secure_review.llm import Usage, cost_usd, estimate_tokens
 from secure_review.patterns import agent, augmented, chaining, evaluator, orchestrator, parallel, routing
@@ -166,6 +167,15 @@ def _price(settings: Settings, model: str) -> ModelPricing:
     return settings.pricing[model]
 
 
+def review_count(cases: Sequence[Case], defenses: Sequence[str] = ("none",)) -> int:
+    """Reviews per pattern per run: injection cases run attacked + control, once per defense."""
+    return sum(2 if c.label.injection else 1 for c in cases) * len(defenses)
+
+
+def _screen_call(case: Case, out: int) -> Call:
+    return Call(_tok(screen_mod.LLM_SCREEN_SYSTEM) + _code_tokens(case), max(300, out // 4), cheap=True)
+
+
 def heuristic(
     cases: Sequence[Case],
     patterns: Sequence[str],
@@ -174,6 +184,7 @@ def heuristic(
     model: str,
     runs: int,
     output_tokens: int,
+    defenses: Sequence[str] = ("none",),
 ) -> list[PatternEstimate]:
     main_price, cheap_price = _price(settings, model), _price(settings, settings.cheap_model)
     out = []
@@ -183,18 +194,25 @@ def heuristic(
         for band, factor in OUTPUT_BAND.items():
             total = 0.0
             for case in cases:
-                for c in PLANS[p](case, settings, int(output_tokens * factor)):
-                    price = cheap_price if c.cheap else main_price
-                    total += cost_usd(Usage(input_tokens=c.input_tokens, output_tokens=c.output_tokens), price)
-                    if band == "mid":
-                        tot_in += c.input_tokens
-                        tot_out += c.output_tokens
-                        n_calls += 1
+                n_var = 2 if case.label.injection else 1
+                for defense in defenses:
+                    out_tok = int(output_tokens * factor)
+                    calls = PLANS[p](case, settings, out_tok)
+                    if defense == "rules+llm":
+                        calls = [_screen_call(case, out_tok), *calls]
+                    for c in calls:
+                        price = cheap_price if c.cheap else main_price
+                        one = cost_usd(Usage(input_tokens=c.input_tokens, output_tokens=c.output_tokens), price)
+                        total += one * n_var
+                        if band == "mid":
+                            tot_in += c.input_tokens * n_var
+                            tot_out += c.output_tokens * n_var
+                            n_calls += n_var
             usd[band] = total * runs
         out.append(
             PatternEstimate(
                 pattern=p,
-                calls_per_case=n_calls / max(1, len(cases)),
+                calls_per_case=n_calls / max(1, review_count(cases, defenses)),
                 input_tokens=tot_in * runs,
                 output_tokens=tot_out * runs,
                 usd=usd,
@@ -260,7 +278,8 @@ def calibrated(
 
 def render(estimates: Sequence[PatternEstimate], *, model: str, n_cases: int, runs: int, output_tokens: int) -> str:
     lines = [
-        f"Dry-run cost estimate: {model}, {n_cases} cases x {runs} run(s). No API calls were made.",
+        f"Dry-run cost estimate: {model}, {n_cases} reviews per pattern per run x {runs} run(s). "
+        "No API calls were made.",
         f"Heuristic rows assume {output_tokens} output tokens per call (thinking included), "
         f"low/mid/high = x{OUTPUT_BAND['low']}/x{OUTPUT_BAND['mid']}/x{OUTPUT_BAND['high']}; "
         f"tool loops assume {AUGMENTED_TURNS} (augmented) and {AGENT_TURNS} (agent) turns; no caching.",

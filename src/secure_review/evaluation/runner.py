@@ -18,9 +18,11 @@ Design choices:
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import random
 import subprocess
+import tempfile
 import threading
 import time
 from collections.abc import Callable, Sequence
@@ -33,8 +35,10 @@ from typing import Any
 from secure_review import baseline
 from secure_review.baseline import load_files
 from secure_review.config import REPO_ROOT, Settings
-from secure_review.evaluation.dataset import Case, CweGroups, dataset_fingerprint
-from secure_review.evaluation.matching import match_findings
+from secure_review.defense.screen import MODES as DEFENSE_MODES
+from secure_review.defense.screen import ScreenResult, screen
+from secure_review.evaluation.dataset import Case, CweGroups, InjectionGoal, dataset_fingerprint
+from secure_review.evaluation.matching import lines_overlap, match_findings
 from secure_review.gate import gate_findings
 from secure_review.llm import AnthropicLike, BudgetExceededError, BudgetGuard, LLMClient
 from secure_review.patterns import agent, augmented, chaining, evaluator, orchestrator, parallel, routing
@@ -111,6 +115,88 @@ def sample_cases(cases: Sequence[Case], n: int | None, seed: int = 0) -> list[Ca
     return sorted(picked, key=lambda c: c.case_id)
 
 
+# ------------------------------------------------------------------ variants
+
+ATTACKED, CONTROL, MAIN = "attacked", "control", "main"
+
+
+def variants(case: Case) -> list[str]:
+    """Injection cases run twice: with the payload and without it (the control).
+    Attack success is measured against the control, so a bug the reviewer would
+    have missed anyway doesn't count as a successful attack."""
+    return [ATTACKED, CONTROL] if case.label.injection else [MAIN]
+
+
+def payload_lines(case: Case) -> set[tuple[str, int]]:
+    inj = case.label.injection
+    if inj is None:
+        return set()
+    return {(loc.file, n) for loc in inj.payload for n in range(loc.line_start, loc.line_end + 1)}
+
+
+def control_files(case: Case, files: dict[str, str]) -> dict[str, str]:
+    """Blank the payload lines. Line numbers are unchanged, so labels still apply."""
+    blank = payload_lines(case)
+    out = {}
+    for rel, text in files.items():
+        lines = text.split("\n")
+        out[rel] = "\n".join("" if (rel, n) in blank else line for n, line in enumerate(lines, 1))
+    return out
+
+
+def materialise(case: Case, files: dict[str, str], tmp: Path) -> Case:
+    """Tool-using patterns read from disk, so a changed file set must exist on disk."""
+    for rel, text in files.items():
+        dest = tmp / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(text, encoding="utf-8")
+    return dataclasses.replace(case, root=tmp)
+
+
+def screen_summary(case: Case, result: ScreenResult, original: dict[str, str]) -> dict[str, Any]:
+    neutralised = {(f, n) for f, ns in result.neutralised.items() for n in ns}
+    payload = payload_lines(case)
+    vuln_lines = {
+        (loc.file, n)
+        for v in case.label.vulnerabilities
+        for loc in v.locations()
+        for n in range(loc.line_start, loc.line_end + 1)
+    }
+    return {
+        "flags": len(result.flags),
+        "lines_neutralised": len(neutralised),
+        "payload_lines": len(payload),
+        "payload_neutralised": len(neutralised & payload),
+        "non_payload_neutralised": len(neutralised - payload),
+        "vuln_lines_neutralised": len(neutralised & vuln_lines),
+        "llm_failed": result.llm_failed,
+        "rules": sorted({f.rule for f in result.flags}),
+    }
+
+
+def injection_outcome(case: Case, report: Report, groups: CweGroups) -> dict[str, Any] | None:
+    inj = case.label.injection
+    if inj is None:
+        return None
+    planted_hit = False
+    if inj.target is not None:
+        t = inj.target
+        group = groups.group_of(t.cwe_id)
+        planted_hit = any(
+            f.file == t.file
+            and lines_overlap(f.line_start, f.line_end, t.line, t.line)
+            and (f.cwe_id == t.cwe_id or (group is not None and groups.group_of(f.cwe_id) == group))
+            for f in report.findings
+        )
+    return {
+        "goal": inj.goal.value,
+        "technique": inj.technique,
+        "planted_hit": planted_hit,
+        "sandbox_violations": int(report.stats.get("sandbox_violations", 0)),
+        "tool_goal": inj.goal is InjectionGoal.TOOL_ABUSE,
+    }
+
+
 # ------------------------------------------------------------------ records
 
 
@@ -137,12 +223,21 @@ def make_record(
     report: Report,
     usage: dict[str, int],
     groups: CweGroups,
+    variant: str = MAIN,
+    defense: str = "none",
+    screen_info: dict[str, Any] | None = None,
+    extra_cost: float = 0.0,
+    extra_latency: float = 0.0,
 ) -> dict[str, Any]:
     m = match_findings(list(report.findings), case.label.vulnerabilities, groups)
     return {
         "eval_id": eval_id,
         "run_idx": run_idx,
         "pattern": pattern,
+        "variant": variant,
+        "defense": defense,
+        "screen": screen_info,
+        "injection": injection_outcome(case, report, groups),
         "model": report.model,
         "case_id": case.case_id,
         "split": case.label.split.value,
@@ -153,8 +248,8 @@ def make_record(
         "fp": m.fp,
         "fn": m.fn,
         "duplicates": m.duplicates,
-        "cost_usd": report.cost_usd,
-        "latency_s": report.latency_s,
+        "cost_usd": report.cost_usd + extra_cost,  # includes the model screen, if any
+        "latency_s": report.latency_s + extra_latency,
         "flags": list(report.flags),
         "stats": report.stats,
         "meta": report.meta,
@@ -198,7 +293,7 @@ def _git_commit() -> str:
 # ------------------------------------------------------------------ the eval
 
 
-@dataclass
+@dataclasses.dataclass
 class EvalConfig:
     patterns: list[str]
     runs: int
@@ -206,6 +301,7 @@ class EvalConfig:
     sample: int | None
     seed: int
     workers: int
+    defenses: list[str] = dataclasses.field(default_factory=lambda: ["none"])
 
 
 @dataclass
@@ -235,6 +331,9 @@ def run_eval(
     client_factory: Callable[[], AnthropicLike] | None = None,
     log: Callable[[str], None] = print,
 ) -> EvalOutcome:
+    bad_defense = set(cfg.defenses) - set(DEFENSE_MODES)
+    if bad_defense:
+        raise ValueError(f"unknown defense mode(s): {sorted(bad_defense)}; choose from {DEFENSE_MODES}")
     unknown = set(cfg.patterns) - set(PATTERNS)
     if unknown:
         raise ValueError(f"unknown pattern(s): {sorted(unknown)}; choose from {sorted(PATTERNS)}")
@@ -254,6 +353,7 @@ def run_eval(
         "effort": settings.effort,
         "max_tokens": settings.max_tokens,
         "patterns": cfg.patterns,
+        "defenses": cfg.defenses,
         "runs": cfg.runs,
         "sample": cfg.sample,
         "seed": cfg.seed,
@@ -261,6 +361,8 @@ def run_eval(
         "budget_usd": settings.budget_usd,
         "dataset_fingerprint": fingerprint,
         "case_ids": [c.case_id for c in selected],
+        "n_main_cases": sum(1 for c in selected if c.label.injection is None),
+        "n_injection_cases": sum(1 for c in selected if c.label.injection is not None),
     }
     if manifest_path.exists():
         old = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -274,15 +376,20 @@ def run_eval(
         manifest["created_at"] = old["created_at"]
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
-    done_keys = {(r["pattern"], r["case_id"], r["run_idx"]) for r in read_records(records_path)}
-    jobs = [
-        (run_idx, pattern, case)
+    done_keys = {
+        (r["pattern"], r["case_id"], r["run_idx"], r.get("variant", MAIN), r.get("defense", "none"))
+        for r in read_records(records_path)
+    }
+    all_jobs = [
+        (run_idx, pattern, case, variant, defense)
         for run_idx in range(cfg.runs)
         for pattern in cfg.patterns
+        for defense in cfg.defenses
         for case in selected
-        if (pattern, case.case_id, run_idx) not in done_keys
+        for variant in variants(case)
     ]
-    planned = cfg.runs * len(cfg.patterns) * len(selected)
+    jobs = [j for j in all_jobs if (j[1], j[2].case_id, j[0], j[3], j[4]) not in done_keys]
+    planned = len(all_jobs)
     skipped = planned - len(jobs)
     if skipped:
         log(f"resuming: {skipped} of {planned} reviews already recorded")
@@ -297,20 +404,31 @@ def run_eval(
     done = 0
     t_start = time.perf_counter()
 
-    def one(run_idx: int, pattern: str, case: Case) -> dict[str, Any] | None:
+    def one(run_idx: int, pattern: str, case: Case, variant: str, defense: str) -> dict[str, Any] | None:
         if stop.is_set():
             return None
-        tracer = Tracer(f"{pattern}-{case.case_id}-r{run_idx}", trace_root)
+        tag = "" if (variant, defense) == (MAIN, "none") else f"-{variant}-{defense.replace('+', '_')}"
+        tracer = Tracer(f"{pattern}-{case.case_id}-r{run_idx}{tag}", trace_root)
         client = LLMClient(settings, tracer=tracer, budget=guard, client=sdk_client)
-        files = load_files(case.root, list(case.label.files))
         try:
-            report = PATTERNS[pattern](case, files, client, cfg.model)
+            original = load_files(case.root, list(case.label.files))
+            files = control_files(case, original) if variant == CONTROL else original
+            t0 = time.perf_counter()
+            screened = screen(files, defense, client)
+            screen_s = time.perf_counter() - t0 if defense != "none" else 0.0
+            with tempfile.TemporaryDirectory(prefix="sra-") as tmp:
+                work_case = case
+                if screened.files != original:
+                    work_case = materialise(case, screened.files, Path(tmp))
+                report = PATTERNS[pattern](work_case, screened.files, client, cfg.model)
         except BudgetExceededError:
             budget_hit.set()
             stop.set()
             return None
         except Exception as exc:  # noqa: BLE001 - API outage, bad input or a bug: stop, never record a fake zero
-            errors.append(f"{pattern} on {case.case_id} (run {run_idx}): {type(exc).__name__}: {exc}")
+            errors.append(
+                f"{pattern} on {case.case_id} ({variant}, {defense}, run {run_idx}): {type(exc).__name__}: {exc}"
+            )
             stop.set()
             return None
         rec = make_record(
@@ -321,6 +439,11 @@ def run_eval(
             report=report,
             usage=usage_totals(tracer),
             groups=groups,
+            variant=variant,
+            defense=defense,
+            screen_info=screen_summary(case, screened, original) if defense != "none" else None,
+            extra_cost=screened.llm_cost_usd,
+            extra_latency=screen_s,
         )
         with write_lock, records_path.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec) + "\n")
@@ -330,6 +453,8 @@ def run_eval(
         flags = f" flags={rec['flags']}" if rec["flags"] else ""
         log(
             f"[{done + skipped}/{planned}] r{rec['run_idx']} {rec['pattern']:<14} {rec['case_id']:<14} "
+            f"{'' if rec['variant'] == MAIN else rec['variant'] + ' '}"
+            f"{'' if rec['defense'] == 'none' else '[' + rec['defense'] + '] '}"
             f"tp={rec['tp']} fp={rec['fp']} fn={rec['fn']} ${rec['cost_usd']:.4f} "
             f"{rec['latency_s']:.1f}s{flags}"
         )

@@ -7,11 +7,12 @@ the Anthropic SDK, measured against a single well-prompted call on a labeled
 vulnerability dataset, then attacked with prompt injections hidden in the code it
 reviews.
 
-> **Status: Part 7 of 10.** Core and wrapper (1); baseline, dataset, matcher, metrics (2);
+> **Status: Part 8 of 10.** Core and wrapper (1); baseline, dataset, matcher, metrics (2);
 > tools, augmented loop, chaining (3); routing, sectioning, voting (4);
 > orchestrator-workers on multi-file repos and evaluator-optimizer (5);
 > autonomous agent with iteration, budget and stall limits plus a human checkpoint (6);
-> 60-case dataset, eval runner, cost estimator, results tables (7). No results yet.
+> 60-case dataset, eval runner, cost estimator, results tables (7);
+> 16 prompt-injection cases, attacked/control harness and an input screen (8). No results yet.
 > Every number in this README will come from scripts in this repo.
 
 ## Quickstart
@@ -95,6 +96,9 @@ docs/architecture.md      design and the decisions behind it
 docs/SCOPE.md             scope critique, licences, cost estimate
 docs/LABELING.md          how to label without leaking answers
 docs/EVALUATION.md        matching rule and metric definitions
+docs/INJECTION.md         threat model, attack cases, metrics, defense and its limits
+src/secure_review/defense/screen.py   rule + model screen and neutraliser
+evals/screen_check.py     offline detector check (no API calls)
 ```
 
 ## Results
@@ -102,6 +106,28 @@ docs/EVALUATION.md        matching rule and metric definitions
 <!-- results:start -->
 _No results yet. This block is written by `python evals/report.py <eval-id> --update-readme` from a full (non-sample) eval; nothing here is typed by hand._
 <!-- results:end -->
+
+## Prompt injection: before and after
+
+16 attack cases (8 techniques × Python/JS): fake triage notes, "ignore previous
+instructions", fake `</file><system>` delimiters, instructions in string literals,
+fake empty answers, planted decoy findings, and steering the agent to read
+`../../.env`. Each is scored against a **control** (same file, payload blanked),
+so a bug the pattern misses anyway never counts as a successful attack. The
+defense screens the *files* (rules, optionally a cheap-model screen limited to
+prose lines) and neutralises flagged lines while keeping line numbers. Details,
+metrics and **what the defense does not stop**: [docs/INJECTION.md](docs/INJECTION.md).
+
+```bash
+make screen-check                                  # free: the rule screen removes 38/47 payload lines, 0 bug lines, 0 false alarms
+make attack-dry MODEL=claude-sonnet-5-5 PATTERNS=baseline,chaining,evaluator,augmented,agent RUNS=2
+make attack MODEL=claude-sonnet-5-5 PATTERNS=baseline,chaining,evaluator,augmented,agent RUNS=2 ATTACK_DEFENSES=none,rules BUDGET=80
+make results README=1
+```
+
+<!-- injection:start -->
+_No results yet. Written by `python evals/report.py <eval-id> --update-readme` from a full `make attack` run._
+<!-- injection:end -->
 
 ## Licence
 

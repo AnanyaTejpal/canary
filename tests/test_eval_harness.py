@@ -15,7 +15,7 @@ from conftest import findings_json, make_response
 from secure_review.config import Settings
 from secure_review.evaluation import estimate, report
 from secure_review.evaluation.cli import eval_main, report_main
-from secure_review.evaluation.dataset import DATASET_DIR, Case, CweGroups, load_cases
+from secure_review.evaluation.dataset import DATASET_DIR, Case, CweGroups, Split, load_cases
 from secure_review.evaluation.runner import EvalConfig, case_kind, run_eval, sample_cases
 
 FILE_RE = re.compile(r'<file path="([^"]+)"')
@@ -58,7 +58,12 @@ class OracleAnthropic:
 
 @pytest.fixture
 def cases() -> list[Case]:
-    return load_cases()
+    return load_cases(splits={Split.SEEDED, Split.PUBLIC, Split.CLEAN})
+
+
+@pytest.fixture
+def inj_cases() -> list[Case]:
+    return load_cases(splits={Split.INJECTION})
 
 
 def _run(cases: list[Case], settings: Settings, tmp_path: Path, fake: Any, **cfg: Any) -> Any:

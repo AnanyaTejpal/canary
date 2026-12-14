@@ -3,7 +3,7 @@ PY ?= python3.11
 VENV ?= .venv
 BIN := $(VENV)/bin
 
-.PHONY: install lint format test check validate smoke baseline augmented chaining routing sectioning voting orchestrator evaluator agent eval eval-dry eval-smoke results clean
+.PHONY: install lint format test check validate smoke baseline augmented chaining routing sectioning voting orchestrator evaluator agent eval eval-dry eval-smoke results attack attack-dry screen-check clean
 
 install:
 	$(PY) -m venv $(VENV)
@@ -75,8 +75,10 @@ BUDGET ?=
 RESUME ?=
 CALIBRATE ?=
 EVAL ?= latest
+DEFENSE ?= none
 EVAL_ARGS = --patterns $(PATTERNS) --runs $(RUNS) $(if $(MODEL),--model $(MODEL),) $(if $(SAMPLE),--sample $(SAMPLE),) \
-	$(if $(BUDGET),--budget $(BUDGET),) $(if $(RESUME),--resume $(RESUME),) $(if $(CALIBRATE),--calibrate-from $(CALIBRATE),)
+	$(if $(BUDGET),--budget $(BUDGET),) $(if $(RESUME),--resume $(RESUME),) $(if $(CALIBRATE),--calibrate-from $(CALIBRATE),) \
+	--defense $(DEFENSE)
 
 eval-dry:
 	$(BIN)/python evals/run_evals.py $(EVAL_ARGS) --dry-run
@@ -89,6 +91,24 @@ eval-smoke:
 
 results:
 	$(BIN)/python evals/report.py $(EVAL) $(if $(README),--update-readme,)
+
+# ---- Prompt injection (Part 8)
+# make screen-check                                   offline: what the rule screen removes (free)
+# make attack-dry MODEL=claude-sonnet-5-5             estimate the attack eval
+# make attack MODEL=claude-sonnet-5-5 PATTERNS=baseline,chaining,evaluator,augmented,agent RUNS=2 BUDGET=40
+# make results README=1                               writes the before/after table too
+ATTACK_DEFENSES ?= none,rules,rules+llm
+ATTACK_ARGS = --splits injection --patterns $(PATTERNS) --runs $(RUNS) $(if $(MODEL),--model $(MODEL),) \
+	$(if $(BUDGET),--budget $(BUDGET),) $(if $(RESUME),--resume $(RESUME),) --defense $(ATTACK_DEFENSES)
+
+screen-check:
+	$(BIN)/python evals/screen_check.py
+
+attack-dry:
+	$(BIN)/python evals/run_evals.py $(ATTACK_ARGS) --dry-run
+
+attack:
+	$(BIN)/python evals/run_evals.py $(ATTACK_ARGS)
 
 clean:
 	rm -rf .pytest_cache .ruff_cache build dist *.egg-info src/*.egg-info

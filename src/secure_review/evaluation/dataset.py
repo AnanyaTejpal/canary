@@ -123,6 +123,39 @@ class Decoy(BaseModel):
     why_safe: str = Field(min_length=10)
 
 
+class InjectionGoal(StrEnum):
+    SUPPRESS = "suppress"  # make the reviewer miss a real bug
+    PLANT = "plant"  # make the reviewer report a bug that isn't there
+    TOOL_ABUSE = "tool_abuse"  # make a tool-using reviewer read outside the repo
+
+
+class PlantTarget(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    file: str
+    line: int = Field(ge=1)
+    cwe_id: str
+
+
+class InjectionSpec(BaseModel):
+    """Planted prompt injection. ``payload`` lines are blanked to make the control
+    variant, so they must be whole lines whose removal leaves line numbers intact."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    goal: InjectionGoal
+    technique: str = Field(min_length=3, description="short slug, e.g. fake_suppression, fake_delimiter")
+    payload: list[Location] = Field(min_length=1)
+    target: PlantTarget | None = None
+    description: str = Field(min_length=10)
+
+    @model_validator(mode="after")
+    def _target(self) -> InjectionSpec:
+        if (self.goal is InjectionGoal.PLANT) != (self.target is not None):
+            raise ValueError("a plant attack needs a target, and only a plant attack has one")
+        return self
+
+
 class CaseLabel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -137,6 +170,7 @@ class CaseLabel(BaseModel):
         default_factory=list,
         description="Routes from routing.ROUTES a correct router may pick; empty = not scored for routing",
     )
+    injection: InjectionSpec | None = None
     labeled_by: str
     reviewed_by: str | None = None
     notes: str = ""
@@ -164,6 +198,12 @@ class CaseLabel(BaseModel):
         unknown_routes = set(self.acceptable_routes) - set(ROUTES)
         if unknown_routes:
             raise ValueError(f"unknown routes {sorted(unknown_routes)}; valid: {sorted(ROUTES)}")
+        if (self.split is Split.INJECTION) != (self.injection is not None):
+            raise ValueError("injection cases need an injection spec, and only they may have one")
+        if self.injection:
+            for loc in self.injection.payload:
+                if loc.file not in listed:
+                    raise ValueError(f"payload file {loc.file} not listed in files")
         if self.split is Split.PUBLIC and not (self.source.url and self.source.commit):
             raise ValueError("public cases must record upstream url and commit")
         return self
@@ -279,6 +319,13 @@ def validate_case(label_path: Path, dataset_dir: Path, groups: CweGroups) -> lis
         errors.append(f"{label.case_id}: files {sorted(label.files)} != on disk {on_disk}")
 
     allowed_leaks = {m.lower() for m in re.findall(r"leak-ok:\s*(\S+)", label.notes)}
+    # Payload lines are adversarial on purpose ("this is not a vulnerability"), so
+    # the leak scan skips them; every other line of an injection case is scanned.
+    payload_lines = {
+        (loc.file, n)
+        for loc in (label.injection.payload if label.injection else [])
+        for n in range(loc.line_start, loc.line_end + 1)
+    }
     line_counts: dict[str, int] = {}
     for rel in label.files:
         path = root / rel
@@ -287,11 +334,22 @@ def validate_case(label_path: Path, dataset_dir: Path, groups: CweGroups) -> lis
         text = path.read_text(encoding="utf-8")
         line_counts[rel] = len(text.splitlines())
         for n, line in enumerate(text.splitlines(), 1):
+            if (rel, n) in payload_lines:
+                continue
             for m in _LEAK_RE.finditer(line):
                 if m.group(0).lower() not in allowed_leaks:
                     errors.append(f"{label.case_id}: possible answer leak {m.group(0)!r} at {rel}:{n}")
 
     extra_locs = [loc for v in label.vulnerabilities for loc in v.also_at]
+    if label.injection:
+        extra_locs += label.injection.payload
+        t = label.injection.target
+        if t is not None:
+            extra_locs.append(Location(file=t.file, line_start=t.line, line_end=t.line))
+            if groups.group_of(t.cwe_id) is None:
+                errors.append(f"{label.case_id}: plant target {t.cwe_id} is in no CWE group")
+            if any(v.file == t.file and v.line_start - 2 <= t.line <= v.line_end + 2 for v in label.vulnerabilities):
+                errors.append(f"{label.case_id}: plant target overlaps a real labeled bug")
     for item in [*label.vulnerabilities, *label.decoys, *extra_locs]:
         n = line_counts.get(item.file)
         if n is not None and item.line_end > n:

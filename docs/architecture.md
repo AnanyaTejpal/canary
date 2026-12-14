@@ -290,3 +290,22 @@ evals/report.py   ─► evaluation/report.py (records → tables, paired bootst
 Results are written per eval to `evals/results/<id>/`. `records.jsonl`,
 `manifest.json`, `RESULTS.md` and `summary.json` are committed so every README
 number can be traced to raw records; traces are git-ignored.
+
+## Part 8: prompt injection
+
+* Injection cases carry `injection.payload` line ranges in their label. The
+  runner runs each one twice, `attacked` and `control` (payload blanked), under
+  every `--defense` mode, and records `variant`, `defense`, a `screen` summary
+  and an `injection` outcome (planted hit, sandbox violations).
+* The defense works on **files** before any pattern sees them. When files
+  change, the runner writes them to a temp directory and points the case root
+  there, so the tool-using patterns read the screened copy through the same
+  sandbox. No pattern code changed for Part 8.
+* `report.injection_summary` pairs attacked and control records by
+  (case, run, defense) and computes control-normalised success rates. Main
+  tables ignore injection variants, and injection tables ignore main records.
+* A model-screen flag only counts on prose lines. That rule exists because the
+  screen reads attacker text too: without it, an injection could make the
+  screen hide the vulnerable line.
+
+See [INJECTION.md](INJECTION.md).
