@@ -319,3 +319,33 @@ and a `finalize` join. It reuses the same prompts, `evaluate`/`revise`, the
 LLM wrapper and the gate, so the only variable is orchestration. It is an
 optional extra, registered in the runner as `evaluator_langgraph` (opt-in,
 not part of `--patterns all`). See [LANGGRAPH.md](LANGGRAPH.md).
+
+## Part 10: CI and packaging
+
+* **CI** (`.github/workflows/ci.yml`) runs on every push to `main` and every
+  PR. Jobs:
+  * A matrix over Python 3.11, 3.12 and 3.13: install from the lock files,
+    then `ruff check`, `ruff format --check`, `pytest`, label validation and
+    the offline screen check.
+  * A Docker job that builds the image and runs its default command.
+
+  `ANTHROPIC_API_KEY` is set to empty, so a test that accidentally reaches the
+  network fails instead of spending. Hardening:
+  * The workflow token is read-only (`permissions: contents: read`).
+  * Checkout does not persist credentials.
+  * Third-party actions are pinned to full commit SHAs, not tags, because a
+    tag can be moved.
+* **Docker**: `python:3.11-slim-bookworm`.
+  * Dependencies come from the lock files in their own layer, so editing
+    code doesn't reinstall them.
+  * The image runs as a non-root `reviewer` user.
+  * It has no API key and no `.env`: `.dockerignore` excludes them, and the
+    key is passed with `-e` at run time.
+  * The default command runs the same offline checks as CI, so
+    `docker run --network none canary` proves the image works without network
+    access.
+  * Results are written to a mounted `evals/results` volume.
+* **Not done on purpose**:
+  * There is no deploy job and no CI eval job. A CI eval would spend money
+    on every push, and its numbers would be noise at one run.
+  * The eval is run by hand, with a budget, and its records are committed.

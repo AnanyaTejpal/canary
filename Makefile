@@ -3,7 +3,7 @@ PY ?= python3.11
 VENV ?= .venv
 BIN := $(VENV)/bin
 
-.PHONY: install lint format test check validate smoke baseline augmented chaining routing sectioning voting orchestrator evaluator agent evaluator-lg mermaid eval eval-dry eval-smoke results attack attack-dry screen-check clean
+.PHONY: install lint format test check validate smoke baseline augmented chaining routing sectioning voting orchestrator evaluator agent evaluator-lg mermaid eval eval-dry eval-smoke results attack attack-dry screen-check docker-build docker-check clean
 
 install:
 	$(PY) -m venv $(VENV)
@@ -116,6 +116,13 @@ attack-dry:
 
 attack:
 	$(BIN)/python evals/run_evals.py $(ATTACK_ARGS)
+
+# ---- Docker (Part 10). The key is passed from your shell at run time, never baked into the image.
+docker-build:
+	docker build -t canary .
+
+docker-check: docker-build
+	docker run --rm canary
 
 clean:
 	rm -rf .pytest_cache .ruff_cache build dist *.egg-info src/*.egg-info
