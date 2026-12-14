@@ -8,6 +8,7 @@ Logic lives in src/secure_review/app/core.py, styling in app/ui.py; this file is
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -23,6 +24,8 @@ REPO_URL = "https://github.com/AnanyaTejpal/canary"
 
 st.set_page_config(page_title="canary · AI security review", page_icon="🐤", layout="wide")
 st.markdown(ui.CSS, unsafe_allow_html=True)
+THEME = os.environ.get("CANARY_THEME", "midnight")  # preview switch, branch ui-options only
+st.markdown(ui.THEME_CSS.get(THEME, ""), unsafe_allow_html=True)
 
 
 def html(fragment: str) -> None:

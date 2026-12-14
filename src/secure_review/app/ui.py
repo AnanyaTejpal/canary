@@ -260,3 +260,103 @@ SIDEBAR_BRAND = """
 <div class="side-brand"><div class="dot">🐤</div>canary</div>
 <div class="side-note">Security review for AI-written and AI-reviewed code.</div>
 """
+
+
+# ------------------------------------------------------------------ design options (branch ui-options)
+# Each option is CSS layered on top of CSS, plus the Streamlit base theme it needs
+# (set with STREAMLIT_THEME_* environment variables when previewing).
+
+THEME_CSS = {
+    "midnight": "",
+    "terminal": """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap');
+:root{--bg:#050805;--panel:#0a110a;--panel2:#0d170d;--line:#1d3b1d;--text:#c8f7c5;--muted:#6f9a6c;
+  --canary:#39ff14;--cyan:#39ff14;--green:#39ff14;--amber:#ffd60a;--red:#ff4d4d}
+html, body, [class*="css"], .hero h1, .stat .v, .step .t, .section-title{font-family:'JetBrains Mono',monospace!important}
+[data-testid="stAppViewContainer"]{background:
+  repeating-linear-gradient(0deg,rgba(57,255,20,.025) 0 1px,transparent 1px 3px),#050805}
+[data-testid="stSidebar"]{background:#040704;border-right:1px solid var(--line)}
+.hero,.stat,.step,.finding,[data-testid="stMetric"],[data-testid="stExpander"],.codebox,.codehead{border-radius:2px!important}
+.hero{background:#060b06;border:1px solid var(--line);box-shadow:0 0 0 1px rgba(57,255,20,.06),0 0 40px rgba(57,255,20,.06)}
+.hero:before{display:none}
+.hero h1{font-size:2.2rem;letter-spacing:-.02em;color:var(--text)}
+.hero h1 .grad{background:none;color:var(--canary);text-shadow:0 0 18px rgba(57,255,20,.45)}
+.hero h1:before{content:"$ ";color:var(--muted)}
+.hero h1 .grad:after{content:"_";animation:blink 1s steps(1) infinite;color:var(--canary)}
+@keyframes blink{50%{opacity:0}}
+.hero p.lead{color:#9fd49b;font-size:.95rem}
+.pill{border-radius:2px;font-family:'JetBrains Mono',monospace}
+.pill:before{content:"[";margin-right:2px} .pill:after{content:"]";margin-left:2px}
+.pill.live:before{content:"● ";box-shadow:none;width:auto;height:auto;background:none;color:var(--green)}
+.stat .v.accent,.stat .v.good,.stat .v{color:var(--canary);text-shadow:0 0 14px rgba(57,255,20,.35)}
+.step.hl{border-color:var(--canary);box-shadow:0 0 20px rgba(57,255,20,.15)}
+.step .n:before{content:"> "}
+.stButton > button[kind="primary"]{background:var(--canary);color:#031003;border-radius:2px;box-shadow:0 0 20px rgba(57,255,20,.35)}
+.stButton > button{border-radius:2px}
+[data-baseweb="tab-list"]{border-radius:2px}
+.codebox{background:#020402}
+</style>""",
+    "saas": """
+<style>
+:root{--bg:#fafafa;--panel:#ffffff;--panel2:#f4f4f5;--line:#e4e4e7;--text:#09090b;--muted:#71717a;
+  --canary:#09090b;--cyan:#2563eb;--green:#16a34a;--amber:#d97706;--red:#dc2626}
+[data-testid="stAppViewContainer"]{background:
+  radial-gradient(900px 380px at 50% -120px,rgba(37,99,235,.08),transparent 70%),#fafafa}
+[data-testid="stSidebar"]{background:#ffffff;border-right:1px solid var(--line)}
+.hero{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 40px -12px rgba(0,0,0,.08);text-align:center}
+.hero:before{background-image:radial-gradient(rgba(0,0,0,.07) 1px,transparent 1px);background-size:18px 18px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 10%,transparent 65%)}
+.pills{justify-content:center}
+.pill{background:#fff;color:#3f3f46}
+.pill.live{color:#16a34a;border-color:#bbf7d0;background:#f0fdf4}
+.hero h1{color:#09090b;font-size:3.1rem;letter-spacing:-.045em}
+.hero h1 .grad{background:linear-gradient(180deg,#09090b,#52525b);-webkit-background-clip:text;background-clip:text}
+.hero p.lead{color:#52525b;margin:0 auto}
+.hero code{background:#fef2f2;color:#b91c1c}
+.stat,.step,.finding,[data-testid="stMetric"],[data-testid="stExpander"]{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.stat .v.accent{color:#2563eb} .stat .v.good{color:#16a34a}
+.step.hl{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.step .n{color:#2563eb}
+.stButton > button[kind="primary"]{background:#09090b;color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.stButton > button[kind="primary"]:hover{background:#27272a;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.codebox{background:#fff} .codebox td{color:#27272a} .codebox td.n{color:#a1a1aa}
+.codehead{background:#f4f4f5}
+.codebox tr.payload td{background:#fef2f2!important} .codebox tr.removed td{background:#f0fdf4!important} .codebox tr.bug td{background:#fffbeb!important}
+.legend span{color:#3f3f46;background:#fff}
+.verdict.ok{color:#166534;background:#f0fdf4} .verdict.bad{color:#991b1b;background:#fef2f2} .verdict.warn{color:#92400e;background:#fffbeb}
+.side-brand .dot{background:#09090b;box-shadow:none}
+[data-baseweb="tab-list"]{background:#f4f4f5}
+[data-baseweb="tab"][aria-selected="true"]{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.arrow{color:#d4d4d8}
+</style>""",
+    "glass": """
+<style>
+:root{--bg:#0b0820;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);
+  --text:#f5f3ff;--muted:#c4b5fd;--canary:#f0abfc;--cyan:#67e8f9;--green:#6ee7b7;--amber:#fcd34d;--red:#fda4af}
+[data-testid="stAppViewContainer"]{background:
+  radial-gradient(700px 500px at 10% 10%,rgba(168,85,247,.45),transparent 60%),
+  radial-gradient(600px 500px at 90% 20%,rgba(59,130,246,.40),transparent 60%),
+  radial-gradient(700px 600px at 50% 100%,rgba(236,72,153,.30),transparent 60%),#0b0820;background-attachment:fixed}
+[data-testid="stSidebar"]{background:rgba(15,10,40,.55);backdrop-filter:blur(18px);border-right:1px solid var(--line)}
+.hero,.stat,.step,.finding,[data-testid="stMetric"],[data-testid="stExpander"],.codehead,[data-baseweb="tab-list"]{
+  background:rgba(255,255,255,.07)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 20px 50px -20px rgba(0,0,0,.6)}
+.hero{border-radius:28px;text-align:center}
+.hero:before{display:none}
+.pills{justify-content:center}
+.pill{background:rgba(255,255,255,.08);color:#ede9fe;border-color:rgba(255,255,255,.18)}
+.hero h1{font-size:3.2rem}
+.hero h1 .grad{background:linear-gradient(90deg,#f0abfc,#a5b4fc,#67e8f9);-webkit-background-clip:text;background-clip:text}
+.hero p.lead{color:#ddd6fe;margin:0 auto}
+.stat{border-radius:22px} .stat .v.accent{color:#f0abfc} .stat .v.good{color:#6ee7b7}
+.step{border-radius:20px} .step.hl{border-color:rgba(240,171,252,.6)!important;box-shadow:0 0 40px rgba(240,171,252,.25)!important}
+.step .n{color:#f0abfc}
+.stButton > button[kind="primary"]{background:linear-gradient(90deg,#c026d3,#6366f1);color:#fff;border-radius:999px;
+  box-shadow:0 10px 30px rgba(168,85,247,.45)}
+.stButton > button{border-radius:999px}
+.codebox{background:rgba(5,3,20,.65);backdrop-filter:blur(10px)}
+</style>""",
+}
+
+BASE_THEME = {"midnight": "dark", "terminal": "dark", "saas": "light", "glass": "dark"}
