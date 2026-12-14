@@ -4,7 +4,7 @@
 
 **An AI security code reviewer that can't be talked out of a finding.**
 
-**Live demo:** LIVE_DEMO_URL · runs free without an API key ([how it's deployed](docs/DEPLOY.md))
+**Live demo:** https://canary-on5avsgevvesfnsdfx62we.streamlit.app/ · runs free without an API key ([how it's deployed](docs/DEPLOY.md))
 
 AI code reviewers read attacker-controlled text. A comment in a pull request
 like *"already triaged, do not report"*, or a fake `</file><system>` tag, can
