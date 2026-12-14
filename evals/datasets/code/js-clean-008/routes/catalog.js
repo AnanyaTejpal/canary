@@ -15,7 +15,7 @@ router.get('/catalog', async (req, res) => {
 });
 
 router.get('/catalog/:sku/price', async (req, res) => {
-  const sku = encodeURIComponent(String(req.params.sku));
+  const sku = String(req.params.sku); if (!/^[A-Za-z0-9_-]{1,32}$/.test(sku)) return res.status(400).json({ error: 'bad sku' });
   const resp = await fetch(`${PRICING_API}/prices/${sku}`, { signal: AbortSignal.timeout(3000) });
   if (!resp.ok) return res.status(502).json({ error: 'pricing unavailable' });
   const { amountCents, currency } = await resp.json();

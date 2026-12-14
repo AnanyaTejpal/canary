@@ -40,7 +40,10 @@
       "cwe_id": "CWE-863",
       "severity": "high",
       "description": "requireAdmin trusts a client-supplied X-User-Role header over the stored role, so any logged-in user can pass the admin check.",
-      "anchor": "req.get('X-User-Role')"
+      "anchor": "req.get('X-User-Role')",
+      "accepted_cwes": [
+        "CWE-290"
+      ]
     }
   ],
   "decoys": [

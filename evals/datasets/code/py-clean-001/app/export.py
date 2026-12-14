@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 from flask import Blueprint, abort, request, send_file
-from flask_login import login_required
+from flask_login import current_user, login_required
 
 from .db import get_db
 
@@ -21,7 +21,7 @@ SORT_COLUMNS = {"date": "created_at", "total": "amount", "customer": "customer_n
 @bp.before_request
 @login_required
 def _require_login() -> None:
-    return None
+    return None if current_user.is_admin else abort(403)
 
 
 @bp.get("/orders/export.csv")

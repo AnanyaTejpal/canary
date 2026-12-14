@@ -29,7 +29,11 @@
       "cwe_id": "CWE-532",
       "severity": "high",
       "description": "The full card number and CVC are written to the application log.",
-      "anchor": "card=%s cvc=%s"
+      "anchor": "card=%s cvc=%s",
+      "accepted_cwes": [
+        "CWE-312",
+        "CWE-359"
+      ]
     }
   ],
   "decoys": [

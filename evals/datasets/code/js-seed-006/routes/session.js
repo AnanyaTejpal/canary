@@ -8,7 +8,7 @@ const router = express.Router();
 
 router.post('/login', async (req, res) => {
   const { username, password } = req.body;
-  const user = await User.findOne({ username: username, active: true });
+  const user = await User.findOne({ username: String(username), active: true });
   if (!user || !(await bcrypt.compare(String(password), user.passwordHash))) {
     return res.status(401).json({ error: 'invalid credentials' });
   }

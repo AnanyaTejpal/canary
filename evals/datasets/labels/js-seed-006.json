@@ -27,7 +27,7 @@
       "file": "routes/session.js",
       "line_start": 11,
       "line_end": 11,
-      "why_safe": "username object injection here only selects a user; the bcrypt compare still requires that user's password."
+      "why_safe": "username is cast to a string, so a JSON operator object cannot reach the query."
     },
     {
       "file": "routes/session.js",

@@ -20,7 +20,7 @@ router.post('/signup', async (req, res) => {
   if (!validator.isStrongPassword(String(req.body.password || ''))) {
     return res.status(400).json({ error: 'password too weak' });
   }
-  const user = await Users.create({ email, username, password: req.body.password });
+  const user = await Users.createWithHashedPassword({ email, username }, req.body.password);
   res.status(201).json({ id: user.id });
 });
 

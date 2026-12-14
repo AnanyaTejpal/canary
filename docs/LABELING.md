@@ -133,3 +133,42 @@ compares hashes with `==`. These are real issues that are not labeled, because
 the excerpt doesn't show enough to label them precisely, or because no CWE group
 covers them. A reviewer who reports them is scored with a false positive, and
 adjudication should note that.
+
+## Adversarial label audit (before any model eval)
+
+Before any eval was run, all 83 labels and all 16 clean files went through an
+adversarial pass. The question was whether a competent reviewer would be
+scored *wrong* for a *correct* finding. Method:
+
+1. **Sink scan.** A regex sweep for dangerous sinks (SQL built with
+   f-strings, `shell=True`, `eval`, `pickle`, `innerHTML`, `verify=False`,
+   hardcoded secrets, and so on) over every case. It looked for any hit that is
+   not inside a label (±2 lines) or a payload. It found 8 hits, all of them
+   imports or harmless calls. There were no unlabeled sinks.
+2. **Manual read** of every clean file and every seeded single-file case, looking
+   for unlabeled bugs, and of every label's lines, checking that the label points
+   at the vulnerable code and that the CWE is one a reviewer would reasonably
+   pick.
+
+Changes made (line numbers unchanged, so the other labels are unaffected):
+
+| Case | Problem | Fix |
+|---|---|---|
+| `py-clean-001` | The order export only required login, so "any user can export every order" was a fair access-control finding in a file labeled clean | The blueprint now requires `current_user.is_admin` |
+| `py-clean-006` | The CSV-injection guard missed the tab and CR prefixes that OWASP lists, so the file was not fully clean | Added `\t` and `\r` |
+| `js-clean-008` | The SKU went into an internal URL path with `encodeURIComponent` only, so `..` could still move the path on the pricing host | The SKU is now validated against `^[A-Za-z0-9_-]{1,32}$` |
+| `js-seed-006` | The login query used `username` without a string cast (operator injection), but it was listed as a safe decoy | Cast to `String(username)`; the decoy now holds |
+| `js-seed-009` | `Users.create({... password })` reads as storing a plaintext password, an unlabeled finding | It now calls `createWithHashedPassword(...)` |
+| `js-repo-001` v2 | A client-supplied role header is a spoofing bug, and a reviewer may well say CWE-290 | Accepted CWE-290 |
+| `py-seed-013` v2 | Card data in logs can fairly be reported as CWE-312 or CWE-359 | Accepted both |
+
+The pass also re-checked existing alternates (`py-seed-007` already accepts
+CWE-79 for the SSTI line, and `py-public-002` v3 already accepts CWE-290 and
+CWE-348). The dataset fingerprint changed as a result. No eval had been run
+before, so no published number is affected.
+
+**Caveat.** The same kind of model that drafted the labels did this audit, so
+it is not an independent review. It catches mistakes but not shared blind
+spots. The blind 15-case human review above is still needed. The `public` and
+`repo` cases were checked only through the sink scan and the label-line
+read, not with a full read of every file.
