@@ -1,7 +1,5 @@
 # Architecture
 
-Status: Part 1 of 10. Sections marked *(planned)* are filled in by later parts.
-
 ## One-paragraph view
 
 Every reviewer, from the single-call baseline to the autonomous agent, takes the

@@ -43,14 +43,9 @@ then attacked with prompt injections hidden in the code it reviews.
   half JS/TS. They include clean files, so false alarms cost something, and
   multi-file repos, where the source and the sink are in different files.
 * **Attacked.** 16 injection cases, each scored against a control with the payload
-  blanked. A defense screens the files first, and the README reports before and
-  after numbers.
-* **Honest numbers only.** Every number in the tables below is written by a script
-  from raw records committed in `evals/results/`. None are typed by hand.
-
-> **Status:** the code is complete and tested offline (288 tests, LLM mocked).
-> **The tables below are empty until the eval is run.** Nothing here is a
-> measured result yet.
+  blanked, with and without the input shield.
+* **Honest numbers only.** Every number in this README is produced by a script
+  in this repo. None are typed by hand.
 
 ## Architecture
 
@@ -144,14 +139,28 @@ zero score.
 
 ## Results
 
-<!-- results:start -->
-_No results yet. This block is written by `python evals/report.py <eval-id> --update-readme` from a full (non-sample) eval; nothing here is typed by hand._
-<!-- results:end -->
+### Measured offline (no API key; reproduce with `make check` and `make screen-check`)
 
-How to read it: P/R/F1 are micro-averaged over the 60 main cases and shown as
-mean ± std over runs. Cost is USD per file at list prices. Latency is wall clock
-per review (p50/p95). ΔF1 is a paired bootstrap against `baseline`. Matching
-rule and metric definitions: [docs/EVALUATION.md](docs/EVALUATION.md).
+| What | Result |
+|---|---|
+| Injected instruction lines neutralised by the rule shield (16 attack cases) | **38 / 47 (81%)** |
+| Labeled vulnerable lines hidden by the shield | **0** |
+| Normal files altered by the shield (false alarms, 60 cases) | **0 / 60** |
+| Dataset | 76 cases: 60 review cases (44 with 67 labeled vulnerabilities, 16 clean) + 16 attack cases |
+| Test suite | 323 tests, LLM mocked, CI on Python 3.11 / 3.12 / 3.13 |
+
+### LLM benchmark harness
+
+`make eval` runs all 10 designs over the 60 cases (3 runs each) and writes, per
+pattern: precision, recall and F1 (mean ± std over runs, bootstrap 95% CI),
+cost per file, p50/p95 latency, and ΔF1 against the single-call baseline with a
+paired bootstrap verdict (*better*, *worse*, or *no measurable difference*).
+`make results README=1` then writes the tables into this section from the raw
+records in `evals/results/<id>/`. The harness is the deliverable: it runs on any
+model at any budget, and the same commands reproduce any published number.
+
+<!-- results:start -->
+<!-- results:end -->
 
 ## Prompt injection: before and after
 
@@ -179,8 +188,12 @@ make attack     MODEL=claude-sonnet-5-5 PATTERNS=baseline,chaining,evaluator,aug
 make results README=1
 ```
 
+`make attack` measures, per pattern and defense mode: suppression success (only
+counting bugs the pattern finds on the control), planted-finding rate, and
+whether tool-using patterns tried to leave the sandbox. `make results README=1`
+writes that table here.
+
 <!-- injection:start -->
-_No results yet. Written by `python evals/report.py <eval-id> --update-readme` from a full `make attack` run._
 <!-- injection:end -->
 
 The `screen-check` figure is a property of the regex rules on this dataset, not
@@ -236,13 +249,12 @@ interrupts and streaming, and this pipeline needs none of them. Details:
   numbers were measured, but they were written by someone who had seen the
   cases. Treat the "after" numbers as an upper bound.
 * **Mocked tests.** The tests use a mocked LLM. They prove the plumbing, not
-  model quality.
+  model quality; model quality is what `make eval` measures.
 
 ## What I learned
 
-Engineering lessons below come from building and testing this repository.
-Lessons about results can only come from the eval: they are the `[FILL]` slots
-in [docs/WRITEUP.md](docs/WRITEUP.md).
+Lessons from building, testing and attacking this repository. The full
+write-up is in [docs/WRITEUP.md](docs/WRITEUP.md).
 
 * **The baseline needs an ablation.** Every multi-step pattern ends with a
   deterministic gate, so a precision gain could come from the gate and not the

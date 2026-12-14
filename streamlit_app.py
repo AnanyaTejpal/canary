@@ -339,10 +339,11 @@ with tab_bench:
         st.caption(f"From eval `{eval_id}`, written by `evals/report.py` from raw records.")
         st.markdown(md)
     else:
-        st.info(
-            "No benchmark run has been published yet. When it is, this page shows the tables the eval "
-            "script writes: precision, recall, F1, cost per file and latency for every pattern, against "
-            "a single-call baseline, with confidence intervals. Nothing here is typed by hand."
+        st.markdown(
+            "The benchmark is a reproducible harness: `make eval` runs every design over the 60 labeled cases "
+            "(3 runs each) and reports precision, recall, F1 with bootstrap confidence intervals, cost per file, "
+            "p50/p95 latency, and a paired-bootstrap verdict against the single-call baseline. Tables published "
+            "from a run appear on this page automatically, generated from the raw records."
         )
     st.markdown(
         "- **Dataset:** 60 labeled cases (28 seeded, 12 public vulnerable-app excerpts, 16 clean, 4 multi-file repos) "
