@@ -11,7 +11,7 @@ from secure_review.engine.rules import RULES
 
 SARIF_LEVEL = {"critical": "error", "high": "error", "medium": "warning", "low": "note", "info": "note"}
 SECURITY_SEVERITY = {"critical": "9.5", "high": "8.0", "medium": "5.5", "low": "3.0", "info": "1.0"}
-TOOL_URI = "https://github.com/AnanyaTejpal/canary"
+TOOL_URI = "https://github.com/AnanyaTejpal/canary-llm-security-reviewer"
 
 
 def _cwe_url(cwe: str) -> str:

@@ -12,7 +12,7 @@ review uses a visitor's own Anthropic API key.
    the repository, and allow Streamlit to access your repositories when asked.
 2. Click **Create app**, then **Deploy a public app from GitHub**.
 3. Fill in:
-   * **Repository:** `AnanyaTejpal/canary`
+   * **Repository:** `AnanyaTejpal/canary-llm-security-reviewer`
    * **Branch:** `main`
    * **Main file path:** `streamlit_app.py`
    * **App URL:** pick a short subdomain, for example `canary-review` (you get

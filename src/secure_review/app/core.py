@@ -383,7 +383,7 @@ def to_sarif(report: Report) -> str:
                 "tool": {
                     "driver": {
                         "name": "canary",
-                        "informationUri": "https://github.com/AnanyaTejpal/canary",
+                        "informationUri": "https://github.com/AnanyaTejpal/canary-llm-security-reviewer",
                         "rules": list(rules.values()),
                     }
                 },

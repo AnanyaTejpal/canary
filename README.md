@@ -1,6 +1,6 @@
 # canary
 
-[![ci](https://github.com/AnanyaTejpal/canary/actions/workflows/ci.yml/badge.svg)](https://github.com/AnanyaTejpal/canary/actions/workflows/ci.yml)
+[![ci](https://github.com/AnanyaTejpal/canary-llm-security-reviewer/actions/workflows/ci.yml/badge.svg)](https://github.com/AnanyaTejpal/canary-llm-security-reviewer/actions/workflows/ci.yml)
 
 **A free security scanner for Python and JavaScript/TypeScript web apps, with an
 optional AI second opinion that can't be talked out of a bug.**
@@ -109,7 +109,7 @@ your code ──► static engine ──────────► findings: li
 ## Run it yourself
 
 ```bash
-git clone https://github.com/AnanyaTejpal/canary && cd canary
+git clone https://github.com/AnanyaTejpal/canary-llm-security-reviewer && cd canary-llm-security-reviewer
 make install          # venv + pinned deps
 make app              # http://localhost:8501
 make check            # ruff + 404 tests + label validation (LLM and network mocked)

@@ -25,7 +25,7 @@ from secure_review.engine.github import FetchError, fetch_repo, parse_repo_url  
 from secure_review.engine.scanner import scan_files  # noqa: E402
 from secure_review.llm import BudgetGuard  # noqa: E402
 
-REPO_URL = "https://github.com/AnanyaTejpal/canary"
+REPO_URL = "https://github.com/AnanyaTejpal/canary-llm-security-reviewer"
 SEVERITIES = ["critical", "high", "medium", "low"]
 MAX_CARDS = 60
 
