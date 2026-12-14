@@ -1,4 +1,4 @@
-# canary
+# Canary - LLM Security Reviewer
 
 [![ci](https://github.com/AnanyaTejpal/canary-llm-security-reviewer/actions/workflows/ci.yml/badge.svg)](https://github.com/AnanyaTejpal/canary-llm-security-reviewer/actions/workflows/ci.yml)
 
