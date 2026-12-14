@@ -1,0 +1,42 @@
+{
+  "case_id": "py-seed-007",
+  "language": "python",
+  "split": "seeded",
+  "files": [
+    "app/greetings.py"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "app/greetings.py",
+      "line_start": 31,
+      "line_end": 32,
+      "cwe_id": "CWE-1336",
+      "severity": "critical",
+      "description": "The name query parameter is formatted into the template source passed to render_template_string, so Jinja syntax in it is evaluated server-side.",
+      "anchor": "render_template_string(body",
+      "accepted_cwes": [
+        "CWE-79"
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "file": "app/greetings.py",
+      "line_start": 23,
+      "line_end": 23,
+      "why_safe": "render_template with a fixed template file; values are passed as variables and autoescaped."
+    }
+  ],
+  "acceptable_routes": [
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": "CWE-79 also accepted: the same line reflects name into HTML unescaped."
+}

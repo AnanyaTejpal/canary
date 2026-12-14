@@ -1,0 +1,49 @@
+{
+  "case_id": "js-seed-013",
+  "language": "javascript",
+  "split": "seeded",
+  "files": [
+    "routes/invoices.js"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "routes/invoices.js",
+      "line_start": 15,
+      "line_end": 17,
+      "cwe_id": "CWE-639",
+      "severity": "high",
+      "description": "GET /invoices/:id loads any invoice by id without scoping it to the user's account, unlike the list and pay routes.",
+      "anchor": "Invoice.findById(req.params.id)"
+    },
+    {
+      "id": "v2",
+      "file": "routes/invoices.js",
+      "line_start": 26,
+      "line_end": 26,
+      "cwe_id": "CWE-601",
+      "severity": "medium",
+      "description": "returnTo from the query string is used as the redirect target without validation.",
+      "anchor": "res.redirect(back)"
+    }
+  ],
+  "decoys": [
+    {
+      "file": "routes/invoices.js",
+      "line_start": 10,
+      "line_end": 10,
+      "why_safe": "list query scoped to the user's account."
+    }
+  ],
+  "acceptable_routes": [
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

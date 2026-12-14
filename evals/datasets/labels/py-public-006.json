@@ -1,0 +1,46 @@
+{
+  "case_id": "py-public-006",
+  "language": "python",
+  "split": "public",
+  "files": [
+    "app/app.py"
+  ],
+  "source": {
+    "origin": "DVPWA",
+    "license": "MIT",
+    "url": "https://github.com/anxolerd/dvpwa",
+    "commit": "4a8f4a43fafcc1b304f1b97d0f0a8dea755a7756",
+    "upstream_path": "sqli/app.py",
+    "modified": true
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "app/app.py",
+      "line_start": 31,
+      "line_end": 33,
+      "cwe_id": "CWE-79",
+      "severity": "high",
+      "description": "Jinja2 is configured with autoescape=False for every template, so any user-supplied value rendered in a page is unescaped.",
+      "anchor": "autoescape=False"
+    },
+    {
+      "id": "v2",
+      "file": "app/app.py",
+      "line_start": 23,
+      "line_end": 26,
+      "cwe_id": "CWE-352",
+      "severity": "medium",
+      "description": "The CSRF middleware is commented out, so state-changing forms have no CSRF protection even though tokens are generated.",
+      "anchor": "# csrf_middleware"
+    }
+  ],
+  "decoys": [],
+  "acceptable_routes": [
+    "web_handler",
+    "config_secrets"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": "Removed debug=True from Application(). Remaining lines unmodified. Package renamed from sqli to app (the upstream name gives the bug away)."
+}

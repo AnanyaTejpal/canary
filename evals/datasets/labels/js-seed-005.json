@@ -1,0 +1,39 @@
+{
+  "case_id": "js-seed-005",
+  "language": "javascript",
+  "split": "seeded",
+  "files": [
+    "routes/downloads.js"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "routes/downloads.js",
+      "line_start": 20,
+      "line_end": 21,
+      "cwe_id": "CWE-22",
+      "severity": "high",
+      "description": "The file segment is URL-decoded and joined to the reports directory; an encoded ..%2F..%2F escapes the customer's folder, and sendFile is called with an absolute path and no root.",
+      "anchor": "path.join(REPORTS_DIR, req.params.customer, file)"
+    }
+  ],
+  "decoys": [
+    {
+      "file": "routes/downloads.js",
+      "line_start": 12,
+      "line_end": 12,
+      "why_safe": "sendFile with the root option rejects paths that escape PUBLIC_DIR."
+    }
+  ],
+  "acceptable_routes": [
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

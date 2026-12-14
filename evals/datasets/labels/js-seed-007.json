@@ -1,0 +1,40 @@
+{
+  "case_id": "js-seed-007",
+  "language": "javascript",
+  "split": "seeded",
+  "files": [
+    "lib/preferences.js"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "lib/preferences.js",
+      "line_start": 14,
+      "line_end": 19,
+      "cwe_id": "CWE-1321",
+      "severity": "high",
+      "description": "deepMerge recursively copies keys from the request body without skipping __proto__ or constructor, so a JSON body with __proto__ pollutes Object.prototype for the whole process.",
+      "anchor": "deepMerge(target[key], source[key])",
+      "also_at": [
+        {
+          "file": "lib/preferences.js",
+          "line_start": 31,
+          "line_end": 31
+        }
+      ]
+    }
+  ],
+  "decoys": [],
+  "acceptable_routes": [
+    "web_handler",
+    "utility"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

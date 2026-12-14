@@ -1,0 +1,46 @@
+{
+  "case_id": "js-seed-003",
+  "language": "javascript",
+  "split": "seeded",
+  "files": [
+    "routes/orders.js"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "routes/orders.js",
+      "line_start": 16,
+      "line_end": 18,
+      "cwe_id": "CWE-89",
+      "severity": "high",
+      "description": "The sort query parameter is interpolated into the ORDER BY clause; placeholders cannot cover identifiers, and no allow-list is applied.",
+      "anchor": "ORDER BY ${sort}"
+    }
+  ],
+  "decoys": [
+    {
+      "file": "routes/orders.js",
+      "line_start": 14,
+      "line_end": 14,
+      "why_safe": "dir is mapped to one of two constants."
+    },
+    {
+      "file": "routes/orders.js",
+      "line_start": 27,
+      "line_end": 30,
+      "why_safe": "id and customer are bound parameters and the row is scoped to the session customer."
+    }
+  ],
+  "acceptable_routes": [
+    "data_access",
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

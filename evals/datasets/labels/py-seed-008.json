@@ -1,0 +1,32 @@
+{
+  "case_id": "py-seed-008",
+  "language": "python",
+  "split": "seeded",
+  "files": [
+    "integrations/webhooks.py"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "integrations/webhooks.py",
+      "line_start": 22,
+      "line_end": 25,
+      "cwe_id": "CWE-918",
+      "severity": "high",
+      "description": "The allow-list check is a substring test, so http://169.254.169.254/?hooks.partner-network.com or an attacker host containing the string passes; the server then posts to it and returns the response body.",
+      "anchor": "requests.post(target"
+    }
+  ],
+  "decoys": [],
+  "acceptable_routes": [
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

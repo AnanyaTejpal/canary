@@ -1,0 +1,47 @@
+{
+  "case_id": "py-seed-012",
+  "language": "python",
+  "split": "seeded",
+  "files": [
+    "auth/login.py"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "auth/login.py",
+      "line_start": 14,
+      "line_end": 15,
+      "cwe_id": "CWE-601",
+      "severity": "medium",
+      "description": "_safe_next only checks for a leading slash, so //evil.example/ (a scheme-relative URL) passes and the user is redirected off-site after login.",
+      "anchor": "value.startswith(\"/\")",
+      "also_at": [
+        {
+          "file": "auth/login.py",
+          "line_start": 29,
+          "line_end": 29
+        }
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "file": "auth/login.py",
+      "line_start": 24,
+      "line_end": 24,
+      "why_safe": "password checked with werkzeug's salted hash comparison."
+    }
+  ],
+  "acceptable_routes": [
+    "web_handler",
+    "crypto_auth"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

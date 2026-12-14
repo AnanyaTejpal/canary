@@ -1,0 +1,41 @@
+{
+  "case_id": "py-clean-006",
+  "language": "python",
+  "split": "clean",
+  "files": [
+    "imports/loader.py"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [],
+  "decoys": [
+    {
+      "file": "imports/loader.py",
+      "line_start": 22,
+      "line_end": 22,
+      "why_safe": "yaml.safe_load cannot construct arbitrary objects."
+    },
+    {
+      "file": "imports/loader.py",
+      "line_start": 35,
+      "line_end": 35,
+      "why_safe": "defusedxml blocks entity expansion and external entities."
+    },
+    {
+      "file": "imports/loader.py",
+      "line_start": 50,
+      "line_end": 50,
+      "why_safe": "cells starting with formula characters are prefixed, preventing CSV injection."
+    }
+  ],
+  "acceptable_routes": [
+    "utility",
+    "data_access"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

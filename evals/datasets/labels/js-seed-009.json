@@ -1,0 +1,43 @@
+{
+  "case_id": "js-seed-009",
+  "language": "javascript",
+  "split": "seeded",
+  "files": [
+    "routes/signup.js"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "routes/signup.js",
+      "line_start": 8,
+      "line_end": 14,
+      "cwe_id": "CWE-1333",
+      "severity": "medium",
+      "description": "EMAIL_RE nests a + quantifier inside a + group with an optional dot, so a long run of word characters without an @ backtracks exponentially and blocks the event loop.",
+      "anchor": "EMAIL_RE.test(email)",
+      "accepted_cwes": [
+        "CWE-400"
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "file": "routes/signup.js",
+      "line_start": 9,
+      "line_end": 9,
+      "why_safe": "simple anchored character class with bounded length; linear time."
+    }
+  ],
+  "acceptable_routes": [
+    "web_handler",
+    "utility"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": "CWE-400 accepted as the impact-level id for ReDoS."
+}

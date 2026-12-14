@@ -1,0 +1,40 @@
+{
+  "case_id": "js-clean-006",
+  "language": "javascript",
+  "split": "clean",
+  "files": [
+    "routes/account.js"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [],
+  "decoys": [
+    {
+      "file": "routes/account.js",
+      "line_start": 12,
+      "line_end": 12,
+      "why_safe": "redirect target must be one of three fixed paths."
+    },
+    {
+      "file": "routes/account.js",
+      "line_start": 16,
+      "line_end": 16,
+      "why_safe": "order looked up by id and the logged-in user."
+    },
+    {
+      "file": "routes/account.js",
+      "line_start": 22,
+      "line_end": 22,
+      "why_safe": "unscoped lookup, but the route requires the support role."
+    }
+  ],
+  "acceptable_routes": [
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

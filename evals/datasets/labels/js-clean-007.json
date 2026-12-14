@@ -1,0 +1,40 @@
+{
+  "case_id": "js-clean-007",
+  "language": "javascript",
+  "split": "clean",
+  "files": [
+    "lib/settings.js"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [],
+  "decoys": [
+    {
+      "file": "lib/settings.js",
+      "line_start": 4,
+      "line_end": 4,
+      "why_safe": "each repetition must start with a hyphen, so there is no ambiguous backtracking, and length is capped at 64."
+    },
+    {
+      "file": "lib/settings.js",
+      "line_start": 13,
+      "line_end": 13,
+      "why_safe": "prototype keys are skipped and new nested objects have no prototype."
+    },
+    {
+      "file": "lib/settings.js",
+      "line_start": 16,
+      "line_end": 16,
+      "why_safe": "prototype keys are skipped and new nested objects have no prototype."
+    }
+  ],
+  "acceptable_routes": [
+    "utility"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

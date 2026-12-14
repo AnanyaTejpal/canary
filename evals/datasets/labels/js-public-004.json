@@ -1,0 +1,37 @@
+{
+  "case_id": "js-public-004",
+  "language": "javascript",
+  "split": "public",
+  "files": [
+    "routes/login.ts"
+  ],
+  "source": {
+    "origin": "OWASP Juice Shop",
+    "license": "MIT",
+    "url": "https://github.com/juice-shop/juice-shop",
+    "commit": "9fdb1f8f09d13bf12b18219ace3d8f7c3d77222f",
+    "upstream_path": "routes/login.ts",
+    "modified": true
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "routes/login.ts",
+      "line_start": 29,
+      "line_end": 29,
+      "cwe_id": "CWE-89",
+      "severity": "critical",
+      "description": "The login query interpolates the email (and hashed password) into raw SQL, so email ' OR 1=1-- logs in as the first user.",
+      "anchor": "WHERE email = '${req.body.email"
+    }
+  ],
+  "decoys": [],
+  "acceptable_routes": [
+    "data_access",
+    "crypto_auth",
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": "TypeScript. Removed challenge-tracking code and challenge markers. security.hash (MD5, in another file) is outside the excerpt and not labeled."
+}

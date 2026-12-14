@@ -1,0 +1,39 @@
+{
+  "case_id": "js-seed-008",
+  "language": "javascript",
+  "split": "seeded",
+  "files": [
+    "middleware/auth.js"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "middleware/auth.js",
+      "line_start": 18,
+      "line_end": 22,
+      "cwe_id": "CWE-347",
+      "severity": "critical",
+      "description": "authenticate uses jwt.decode, which does not check the signature; issuer and expiry checks on unverified claims do not help, so any forged token with the right iss is accepted, roles included.",
+      "anchor": "jwt.decode(token)"
+    }
+  ],
+  "decoys": [
+    {
+      "file": "middleware/auth.js",
+      "line_start": 9,
+      "line_end": 9,
+      "why_safe": "service tokens are verified with the public key and a pinned algorithm."
+    }
+  ],
+  "acceptable_routes": [
+    "crypto_auth"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

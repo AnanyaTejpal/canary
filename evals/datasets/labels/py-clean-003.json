@@ -1,0 +1,46 @@
+{
+  "case_id": "py-clean-003",
+  "language": "python",
+  "split": "clean",
+  "files": [
+    "tools/backup.py"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [],
+  "decoys": [
+    {
+      "file": "tools/backup.py",
+      "line_start": 15,
+      "line_end": 15,
+      "why_safe": "source directory chosen from a fixed dict; an unknown name raises KeyError."
+    },
+    {
+      "file": "tools/backup.py",
+      "line_start": 18,
+      "line_end": 18,
+      "why_safe": "argument list, no shell."
+    },
+    {
+      "file": "tools/backup.py",
+      "line_start": 23,
+      "line_end": 24,
+      "why_safe": "resolved path is checked to stay inside BACKUP_ROOT."
+    },
+    {
+      "file": "tools/backup.py",
+      "line_start": 30,
+      "line_end": 30,
+      "why_safe": "shlex.join only formats a command for display; nothing is executed."
+    }
+  ],
+  "acceptable_routes": [
+    "utility"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

@@ -1,0 +1,56 @@
+{
+  "case_id": "js-seed-012",
+  "language": "javascript",
+  "split": "seeded",
+  "files": [
+    "config/index.js"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "config/index.js",
+      "line_start": 18,
+      "line_end": 18,
+      "cwe_id": "CWE-798",
+      "severity": "high",
+      "description": "The JWT signing secret is hardcoded in source, so anyone with the repo can mint tokens.",
+      "anchor": "secret: 'f3b1c9e07a5d4e2b8c6a9d0e1f2a3b4c'"
+    },
+    {
+      "id": "v2",
+      "file": "config/index.js",
+      "line_start": 28,
+      "line_end": 28,
+      "cwe_id": "CWE-338",
+      "severity": "medium",
+      "description": "Invite codes that grant account creation are generated with Math.random, which is predictable.",
+      "anchor": "Math.random()"
+    }
+  ],
+  "decoys": [
+    {
+      "file": "config/index.js",
+      "line_start": 11,
+      "line_end": 11,
+      "why_safe": "local development database URL with no credentials."
+    },
+    {
+      "file": "config/index.js",
+      "line_start": 14,
+      "line_end": 14,
+      "why_safe": "falls back to a random per-process secret, not a constant."
+    }
+  ],
+  "acceptable_routes": [
+    "config_secrets",
+    "crypto_auth"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

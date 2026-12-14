@@ -1,0 +1,76 @@
+{
+  "case_id": "py-public-002",
+  "language": "python",
+  "split": "public",
+  "files": [
+    "app.py"
+  ],
+  "source": {
+    "origin": "PyGoat",
+    "license": "MIT",
+    "url": "https://github.com/adeyosemanputra/pygoat",
+    "commit": "2aa4cc14f251e4a780e94e200aed6b36a5b15c21",
+    "upstream_path": "dockerized_labs/ssrf_lab/app.py",
+    "modified": true
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "app.py",
+      "line_start": 15,
+      "line_end": 18,
+      "cwe_id": "CWE-22",
+      "severity": "high",
+      "description": "The blog form field is joined to the app directory and opened, so ../ or an absolute path reads any file.",
+      "anchor": "os.path.join(os.path.dirname(__file__), file)"
+    },
+    {
+      "id": "v2",
+      "file": "app.py",
+      "line_start": 29,
+      "line_end": 31,
+      "cwe_id": "CWE-918",
+      "severity": "high",
+      "description": "Any URL from the form is fetched server-side and the response is shown, including http://127.0.0.1/internal.",
+      "anchor": "requests.get(url)"
+    },
+    {
+      "id": "v3",
+      "file": "app.py",
+      "line_start": 39,
+      "line_end": 40,
+      "cwe_id": "CWE-287",
+      "severity": "medium",
+      "description": "The internal page trusts the client-supplied X-Forwarded-For header to decide whether the caller is localhost.",
+      "anchor": "X-Forwarded-For",
+      "accepted_cwes": [
+        "CWE-290",
+        "CWE-348"
+      ],
+      "also_at": [
+        {
+          "file": "app.py",
+          "line_start": 45,
+          "line_end": 46
+        }
+      ]
+    },
+    {
+      "id": "v4",
+      "file": "app.py",
+      "line_start": 6,
+      "line_end": 6,
+      "cwe_id": "CWE-798",
+      "severity": "medium",
+      "description": "Flask secret key is a hardcoded placeholder, so session cookies can be forged.",
+      "anchor": "your_secret_key_here"
+    }
+  ],
+  "decoys": [],
+  "acceptable_routes": [
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": "Removed lab comments naming the bugs, a docstring, an inline comment and the __main__ block."
+}

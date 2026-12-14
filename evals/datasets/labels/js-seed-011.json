@@ -1,0 +1,39 @@
+{
+  "case_id": "js-seed-011",
+  "language": "javascript",
+  "split": "seeded",
+  "files": [
+    "routes/imageProxy.js"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "routes/imageProxy.js",
+      "line_start": 16,
+      "line_end": 19,
+      "cwe_id": "CWE-918",
+      "severity": "high",
+      "description": "Any http(s) URL from the query string is fetched server-side, including internal addresses (169.254.169.254, localhost, private ranges) and redirects to them.",
+      "anchor": "await fetch(target"
+    }
+  ],
+  "decoys": [
+    {
+      "file": "routes/imageProxy.js",
+      "line_start": 21,
+      "line_end": 21,
+      "why_safe": "the content-type allow-list limits what is returned, but not which hosts are reached; it is not the fix."
+    }
+  ],
+  "acceptable_routes": [
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

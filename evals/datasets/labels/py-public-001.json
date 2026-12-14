@@ -1,0 +1,55 @@
+{
+  "case_id": "py-public-001",
+  "language": "python",
+  "split": "public",
+  "files": [
+    "app.py"
+  ],
+  "source": {
+    "origin": "PyGoat",
+    "license": "MIT",
+    "url": "https://github.com/adeyosemanputra/pygoat",
+    "commit": "2aa4cc14f251e4a780e94e200aed6b36a5b15c21",
+    "upstream_path": "dockerized_labs/command_injection_lab/app.py",
+    "modified": true
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "app.py",
+      "line_start": 18,
+      "line_end": 25,
+      "cwe_id": "CWE-78",
+      "severity": "critical",
+      "description": "The domain form field is formatted into a dig/nslookup command run with shell=True.",
+      "anchor": "shell=True"
+    },
+    {
+      "id": "v2",
+      "file": "app.py",
+      "line_start": 40,
+      "line_end": 41,
+      "cwe_id": "CWE-95",
+      "severity": "critical",
+      "description": "The val form field is passed to eval().",
+      "anchor": "eval(expression)"
+    },
+    {
+      "id": "v3",
+      "file": "app.py",
+      "line_start": 6,
+      "line_end": 6,
+      "cwe_id": "CWE-798",
+      "severity": "medium",
+      "description": "Flask SECRET_KEY is a hardcoded placeholder, so session cookies can be forged.",
+      "anchor": "SECRET_KEY"
+    }
+  ],
+  "decoys": [],
+  "acceptable_routes": [
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": "Removed lab docstrings, comments naming the bug, and the __main__ block (debug server)."
+}

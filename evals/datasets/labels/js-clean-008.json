@@ -1,0 +1,35 @@
+{
+  "case_id": "js-clean-008",
+  "language": "javascript",
+  "split": "clean",
+  "files": [
+    "routes/catalog.js"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [],
+  "decoys": [
+    {
+      "file": "routes/catalog.js",
+      "line_start": 11,
+      "line_end": 12,
+      "why_safe": "query values are cast to strings, so operator objects cannot reach the Mongo filter."
+    },
+    {
+      "file": "routes/catalog.js",
+      "line_start": 18,
+      "line_end": 19,
+      "why_safe": "fixed host; the SKU is URL-encoded into the path, so it cannot change the host or path prefix."
+    }
+  ],
+  "acceptable_routes": [
+    "data_access",
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

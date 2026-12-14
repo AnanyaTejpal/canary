@@ -1,0 +1,49 @@
+{
+  "case_id": "py-seed-011",
+  "language": "python",
+  "split": "seeded",
+  "files": [
+    "profiles/views.py"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "profiles/views.py",
+      "line_start": 25,
+      "line_end": 26,
+      "cwe_id": "CWE-915",
+      "severity": "high",
+      "description": "Every POST field is written onto the Profile model, so a user can set fields outside EDITABLE (for example is_verified, plan or user_id).",
+      "anchor": "setattr(profile, field, value)"
+    },
+    {
+      "id": "v2",
+      "file": "profiles/views.py",
+      "line_start": 18,
+      "line_end": 21,
+      "cwe_id": "CWE-352",
+      "severity": "medium",
+      "description": "The cookie-authenticated profile update view is csrf_exempt, so another site can submit it in a logged-in user's browser.",
+      "anchor": "@csrf_exempt"
+    }
+  ],
+  "decoys": [
+    {
+      "file": "profiles/views.py",
+      "line_start": 14,
+      "line_end": 14,
+      "why_safe": "the profile is looked up by the logged-in user, not by an id from the request."
+    }
+  ],
+  "acceptable_routes": [
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

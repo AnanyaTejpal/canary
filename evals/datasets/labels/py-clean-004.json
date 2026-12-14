@@ -1,0 +1,46 @@
+{
+  "case_id": "py-clean-004",
+  "language": "python",
+  "split": "clean",
+  "files": [
+    "web/navigation.py"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [],
+  "decoys": [
+    {
+      "file": "web/navigation.py",
+      "line_start": 14,
+      "line_end": 17,
+      "why_safe": "rejects scheme-relative (//) and backslash forms and anything with a scheme or host."
+    },
+    {
+      "file": "web/navigation.py",
+      "line_start": 23,
+      "line_end": 23,
+      "why_safe": "redirect target validated by is_local_path."
+    },
+    {
+      "file": "web/navigation.py",
+      "line_start": 29,
+      "line_end": 29,
+      "why_safe": "template variable, autoescaped by Jinja."
+    },
+    {
+      "file": "web/navigation.py",
+      "line_start": 35,
+      "line_end": 35,
+      "why_safe": "input escaped with markupsafe before being placed in HTML."
+    }
+  ],
+  "acceptable_routes": [
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

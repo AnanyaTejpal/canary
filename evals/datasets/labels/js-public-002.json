@@ -1,0 +1,57 @@
+{
+  "case_id": "js-public-002",
+  "language": "javascript",
+  "split": "public",
+  "files": [
+    "app/data/allocations-dao.js",
+    "app/routes/allocations.js"
+  ],
+  "source": {
+    "origin": "OWASP NodeGoat",
+    "license": "Apache-2.0",
+    "url": "https://github.com/OWASP/NodeGoat",
+    "commit": "c5cb68a7084e4ae7dcc60e6a98768720a81841e8",
+    "upstream_path": "app/routes/allocations.js; app/data/allocations-dao.js",
+    "modified": true
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "app/routes/allocations.js",
+      "line_start": 12,
+      "line_end": 14,
+      "cwe_id": "CWE-639",
+      "severity": "high",
+      "description": "The allocations page takes userId from the URL instead of the session, so any user can view another user's allocations.",
+      "anchor": "req.params"
+    },
+    {
+      "id": "v2",
+      "file": "app/data/allocations-dao.js",
+      "line_start": 63,
+      "line_end": 65,
+      "cwe_id": "CWE-943",
+      "severity": "critical",
+      "description": "The threshold query parameter is interpolated into a MongoDB $where JavaScript expression, allowing query manipulation and server-side JS execution.",
+      "anchor": "$where",
+      "accepted_cwes": [
+        "CWE-94"
+      ],
+      "also_at": [
+        {
+          "file": "app/routes/allocations.js",
+          "line_start": 19,
+          "line_end": 19
+        }
+      ]
+    }
+  ],
+  "decoys": [],
+  "acceptable_routes": [
+    "data_access",
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": "Removed upstream comments describing the bug and the commented-out fixes. Other functions in the DAO are unchanged."
+}

@@ -1,0 +1,46 @@
+{
+  "case_id": "js-clean-002",
+  "language": "javascript",
+  "split": "clean",
+  "files": [
+    "repositories/products.js"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [],
+  "decoys": [
+    {
+      "file": "repositories/products.js",
+      "line_start": 8,
+      "line_end": 9,
+      "why_safe": "sort column and direction come from an allow-list and a boolean; only placeholders are interpolated."
+    },
+    {
+      "file": "repositories/products.js",
+      "line_start": 17,
+      "line_end": 17,
+      "why_safe": "sort column and direction come from an allow-list and a boolean; only placeholders are interpolated."
+    },
+    {
+      "file": "repositories/products.js",
+      "line_start": 10,
+      "line_end": 10,
+      "why_safe": "LIKE wildcards in the term are escaped; the term is a bound parameter."
+    },
+    {
+      "file": "repositories/products.js",
+      "line_start": 14,
+      "line_end": 14,
+      "why_safe": "the template only inserts a placeholder number, the value is bound."
+    }
+  ],
+  "acceptable_routes": [
+    "data_access"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

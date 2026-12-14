@@ -32,6 +32,13 @@ PREFERRED_CWES = """\
 - Predictable randomness for security values: CWE-338
 - Missing authorization: CWE-862; access to another user's object by id (IDOR): CWE-639
 - SSRF: CWE-918; open redirect: CWE-601; XXE: CWE-611
+- Server-side template injection: CWE-1336
+- Broken authentication (e.g. JWT signature not verified): CWE-347; other auth bypass: CWE-287
+- TLS certificate verification disabled: CWE-295
+- Mass assignment: CWE-915; prototype pollution: CWE-1321
+- Catastrophic-backtracking regex on input (ReDoS): CWE-1333
+- Missing CSRF protection: CWE-352
+- Sensitive data in errors or logs: CWE-209 / CWE-532
 Use another CWE only when none of these fits."""
 
 REVIEWER_SYSTEM = f"""\

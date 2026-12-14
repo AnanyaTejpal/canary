@@ -1,0 +1,47 @@
+{
+  "case_id": "js-seed-006",
+  "language": "javascript",
+  "split": "seeded",
+  "files": [
+    "routes/session.js"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [
+    {
+      "id": "v2",
+      "file": "routes/session.js",
+      "line_start": 22,
+      "line_end": 22,
+      "cwe_id": "CWE-943",
+      "severity": "critical",
+      "description": "req.body.token is used as a Mongo query value without a string cast; a JSON body with {'$ne': null} matches any user with a pending reset, letting an attacker set that user's password.",
+      "anchor": "resetToken: req.body.token"
+    }
+  ],
+  "decoys": [
+    {
+      "file": "routes/session.js",
+      "line_start": 11,
+      "line_end": 11,
+      "why_safe": "username object injection here only selects a user; the bcrypt compare still requires that user's password."
+    },
+    {
+      "file": "routes/session.js",
+      "line_start": 12,
+      "line_end": 12,
+      "why_safe": "password is cast to a string and compared with bcrypt."
+    }
+  ],
+  "acceptable_routes": [
+    "data_access",
+    "crypto_auth",
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": "The login lookup is labeled as a decoy on purpose: operator injection there can only pick a user, not bypass the password check."
+}

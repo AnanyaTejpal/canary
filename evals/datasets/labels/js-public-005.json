@@ -1,0 +1,35 @@
+{
+  "case_id": "js-public-005",
+  "language": "javascript",
+  "split": "public",
+  "files": [
+    "routes/profileImageUrlUpload.ts"
+  ],
+  "source": {
+    "origin": "OWASP Juice Shop",
+    "license": "MIT",
+    "url": "https://github.com/juice-shop/juice-shop",
+    "commit": "9fdb1f8f09d13bf12b18219ace3d8f7c3d77222f",
+    "upstream_path": "routes/profileImageUrlUpload.ts",
+    "modified": true
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "routes/profileImageUrlUpload.ts",
+      "line_start": 19,
+      "line_end": 23,
+      "cwe_id": "CWE-918",
+      "severity": "high",
+      "description": "The imageUrl from the request body is fetched server-side with no host restriction.",
+      "anchor": "await fetch(url)"
+    }
+  ],
+  "decoys": [],
+  "acceptable_routes": [
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": "TypeScript. Removed the line that flags the challenge as solved."
+}

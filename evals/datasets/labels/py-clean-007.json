@@ -1,0 +1,41 @@
+{
+  "case_id": "py-clean-007",
+  "language": "python",
+  "split": "clean",
+  "files": [
+    "weather/client.py"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [],
+  "decoys": [
+    {
+      "file": "weather/client.py",
+      "line_start": 12,
+      "line_end": 12,
+      "why_safe": "key read from the environment; empty default, no secret in source."
+    },
+    {
+      "file": "weather/client.py",
+      "line_start": 19,
+      "line_end": 23,
+      "why_safe": "fixed scheme and host; user input only goes into query parameters, which requests encodes."
+    },
+    {
+      "file": "weather/client.py",
+      "line_start": 37,
+      "line_end": 37,
+      "why_safe": "generic error message; exception details are not returned."
+    }
+  ],
+  "acceptable_routes": [
+    "utility",
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

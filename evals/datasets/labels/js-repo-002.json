@@ -1,0 +1,74 @@
+{
+  "case_id": "js-repo-002",
+  "language": "javascript",
+  "split": "seeded",
+  "files": [
+    "app.js",
+    "middleware/auth.js",
+    "routes/tasks.js",
+    "routes/teams.js",
+    "services/taskService.js",
+    "services/teamService.js"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "services/taskService.js",
+      "line_start": 17,
+      "line_end": 19,
+      "cwe_id": "CWE-915",
+      "severity": "high",
+      "description": "PATCH /api/tasks/:id copies the whole request body onto the task, so a member can change teamId (moving the task into another team) or other server-owned fields.",
+      "anchor": "Object.assign(task, changes)",
+      "also_at": [
+        {
+          "file": "routes/tasks.js",
+          "line_start": 15,
+          "line_end": 15
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "file": "services/teamService.js",
+      "line_start": 12,
+      "line_end": 12,
+      "cwe_id": "CWE-862",
+      "severity": "high",
+      "description": "DELETE /api/teams/:teamId/members/:userId has requireUser but not requireTeamAdmin, and removeMember checks nothing, so any logged-in user can remove anyone from any team.",
+      "anchor": "$pull: { memberships: { teamId } }",
+      "also_at": [
+        {
+          "file": "routes/teams.js",
+          "line_start": 14,
+          "line_end": 15
+        }
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "file": "services/taskService.js",
+      "line_start": 6,
+      "line_end": 6,
+      "why_safe": "tasks listed only for the user's own teams."
+    },
+    {
+      "file": "services/taskService.js",
+      "line_start": 12,
+      "line_end": 12,
+      "why_safe": "task is checked against the user's teams before update."
+    }
+  ],
+  "acceptable_routes": [
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": "Multi-file: v2's missing check is in the route (also_at), its effect in the service."
+}

@@ -55,8 +55,52 @@ What matching ignores: severity and confidence. Both are reported but not scored
 ## Repeats and uncertainty
 
 * Each pattern runs 3 times. Tables show **mean ± sample std** across runs.
-* **Bootstrap 95% CI for F1** resamples *files* (2,000 resamples, seeded). If
-  two patterns' intervals overlap heavily, the table says "no measurable
-  difference", not "pattern X wins".
+* **Bootstrap 95% CI for F1** resamples *cases* (2,000 resamples, seeded); a
+  case contributes its TP/FP/FN summed over all runs.
+* **ΔF1 vs baseline** is a *paired* bootstrap: resample cases, recompute both
+  patterns' F1 on the same resample, take the difference. Pairing removes case
+  difficulty from the comparison, which makes it far more sensitive than
+  comparing two separate intervals. The verdict column says "better" or
+  "worse" only when the 95% interval excludes 0, otherwise "no measurable
+  difference".
 * Every results file records the **dataset fingerprint**: a sha256 over code,
   labels and CWE groups. A number without a fingerprint isn't a result.
+
+## The eval harness (Part 7)
+
+`evals/run_evals.py` (logic in `src/secure_review/evaluation/runner.py`):
+
+* **One record per (pattern, case, run)**, appended to `records.jsonl` as soon
+  as the review finishes. The record holds TP/FP/FN, cost, latency, token
+  usage, flags, pattern stats and the false positives themselves (for
+  adjudication).
+* **One budget for the whole eval.** All reviews share one `BudgetGuard`. At the
+  cap the eval stops cleanly and prints how to resume.
+* **Errors stop the eval; they are never recorded as zeros.** A refusal or bad
+  JSON is a *model* outcome and becomes a flag on the record. An API outage
+  after the SDK's retries, or a bug, stops the run (`--resume` continues).
+* **Resume is refused if the labels changed** (fingerprint mismatch): one
+  table, one label set.
+* **`--sample N`** is stratified by kind (seeded, public, clean, repo) and seeded,
+  so a 10-case smoke run still contains clean files and a repo. The README
+  block is never written from a sample run.
+* **`baseline_gated`** is an ablation row: the baseline plus the same
+  deterministic gate that chaining, evaluator and agent end with. If chaining
+  beats the baseline but not `baseline_gated`, the gain is the gate's, not the
+  chain's.
+* **Latency** is measured with `--workers 1` (default). Higher worker counts
+  finish sooner, but latencies then include contention and rate limiting.
+
+### Cost estimate
+
+`--dry-run` prints an estimate per pattern and makes no API calls.
+
+* **Heuristic mode** builds each pattern's call plan from the real prompts and
+  case files (~3 chars/token). Output tokens, which include adaptive thinking,
+  are unknown before running, so it prints a low/mid/high band (×0.5/×1/×2 of
+  `--assume-output-tokens`, default 2,000). No caching is assumed.
+* **Calibrated mode** (`--calibrate-from <eval>`) reuses the token counts
+  recorded in an earlier eval, priced at the target model. Calibrating Opus
+  from a Haiku run is a rough guide, because models think different amounts.
+* Whatever the estimate says, `--budget` is the hard stop.
+

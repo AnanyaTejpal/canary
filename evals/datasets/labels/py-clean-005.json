@@ -1,0 +1,46 @@
+{
+  "case_id": "py-clean-005",
+  "language": "python",
+  "split": "clean",
+  "files": [
+    "accounts/security.py"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [],
+  "decoys": [
+    {
+      "file": "accounts/security.py",
+      "line_start": 16,
+      "line_end": 16,
+      "why_safe": "bcrypt with a per-password salt and cost 12."
+    },
+    {
+      "file": "accounts/security.py",
+      "line_start": 24,
+      "line_end": 24,
+      "why_safe": "secrets module, 256 bits."
+    },
+    {
+      "file": "accounts/security.py",
+      "line_start": 25,
+      "line_end": 25,
+      "why_safe": "SHA-256 of a high-entropy random token is an appropriate lookup digest (not a password hash)."
+    },
+    {
+      "file": "accounts/security.py",
+      "line_start": 36,
+      "line_end": 36,
+      "why_safe": "MD5 used for a cache key, explicitly marked usedforsecurity=False."
+    }
+  ],
+  "acceptable_routes": [
+    "crypto_auth"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

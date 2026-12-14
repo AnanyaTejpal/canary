@@ -7,12 +7,14 @@ the Anthropic SDK, measured against a single well-prompted call on a labeled
 vulnerability dataset, then attacked with prompt injections hidden in the code it
 reviews.
 
-> **Status: Part 6 of 10.** Core and wrapper (1); baseline, dataset, matcher, metrics (2);
+> **Status: Part 7 of 10.** Core and wrapper (1); baseline, dataset, matcher, metrics (2);
 > tools, augmented loop, chaining (3); routing, sectioning, voting (4);
 > orchestrator-workers on multi-file repos and evaluator-optimizer (5);
-> autonomous agent with iteration, budget and stall limits plus a human checkpoint (6). No results yet. Every number in this README will come from scripts in this repo.
+> autonomous agent with iteration, budget and stall limits plus a human checkpoint (6);
+> 60-case dataset, eval runner, cost estimator, results tables (7). No results yet.
+> Every number in this README will come from scripts in this repo.
 
-## Quickstart (Part 1)
+## Quickstart
 
 ```bash
 make install          # venv + pinned deps
@@ -30,6 +32,35 @@ make evaluator CASE=py-clean-001 MODEL=claude-haiku-5-5  # propose, challenge ea
 make agent CASE=js-repo-001 MODEL=claude-haiku-5-5        # agent plans, reads, records; you approve at the end
 make agent CASE=js-repo-001 MODEL=claude-haiku-5-5 AUTO=1 # same, checkpoint auto-approved (non-interactive)
 ```
+
+### Running the evaluation
+
+```bash
+make eval-dry MODEL=claude-opus-5-5          # cost estimate only, no API calls
+make eval-smoke                              # 10 cases x 1 run on Haiku 5.5, hard cap $1: checks the plumbing
+make eval-dry MODEL=claude-sonnet-5-5 CALIBRATE=latest   # re-estimate from the smoke run's real token counts
+make eval MODEL=claude-sonnet-5-5 BUDGET=200 # all 10 patterns x 60 cases x 3 runs
+make eval RESUME=latest BUDGET=250           # continue after a budget stop or an API outage
+make results README=1                        # tables -> evals/results/<id>/RESULTS.md and the block below
+```
+
+The eval prints a cost estimate before spending anything, asks for confirmation,
+and stops cleanly at `BUDGET` (default $2). Every finished review is written
+immediately, so a stop loses at most the review in flight.
+
+### Dataset
+
+60 cases, 67 labeled vulnerabilities, 30 Python and 30 JavaScript/TypeScript:
+
+| Kind | Python | JS/TS | What it measures |
+|---|---|---|---|
+| seeded | 14 | 14 | single files with planted, realistic bugs (the honest number) |
+| public | 6 | 6 | excerpts of Juice Shop, NodeGoat, PyGoat, DVPWA (likely in training data) |
+| clean | 8 | 8 | no bugs, only tricky-but-safe code: false-alarm rate |
+| repo | 2 | 2 | multi-file mini-repos where source and sink are in different files |
+
+Labels marked `"labeled_by": "draft (needs review)"` have not had a second
+reviewer yet. See [docs/LABELING.md](docs/LABELING.md) for the process.
 
 ## Layout
 
@@ -57,6 +88,9 @@ data/cwe_summaries.json   local CWE catalogue for lookup_cwe (own summaries)
 evals/datasets/code/      reviewed code, one dir per case (no answers in here)
 evals/datasets/labels/    ground truth JSON per case
 evals/validate_labels.py  schema + line + anchor + leak checks
+evals/run_evals.py        eval runner: estimate, run, resume (src/secure_review/evaluation/runner.py)
+evals/report.py           results tables and README block from records (evaluation/report.py)
+evals/results/<id>/       manifest.json, records.jsonl, RESULTS.md, summary.json per eval
 docs/architecture.md      design and the decisions behind it
 docs/SCOPE.md             scope critique, licences, cost estimate
 docs/LABELING.md          how to label without leaking answers
@@ -65,7 +99,9 @@ docs/EVALUATION.md        matching rule and metric definitions
 
 ## Results
 
-_Placeholder. Filled by `make eval` (Part 7)._
+<!-- results:start -->
+_No results yet. This block is written by `python evals/report.py <eval-id> --update-readme` from a full (non-sample) eval; nothing here is typed by hand._
+<!-- results:end -->
 
 ## Licence
 

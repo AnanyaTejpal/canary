@@ -1,0 +1,85 @@
+{
+  "case_id": "py-repo-002",
+  "language": "python",
+  "split": "seeded",
+  "files": [
+    "app/__init__.py",
+    "app/auth.py",
+    "app/rendering.py",
+    "app/routes/admin.py",
+    "app/routes/pages.py",
+    "app/routes/profile.py",
+    "app/services/avatars.py"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "app/rendering.py",
+      "line_start": 12,
+      "line_end": 13,
+      "cwe_id": "CWE-22",
+      "severity": "high",
+      "description": "The <path:name> URL segment reaches os.path.join and open without confinement, so /docs/../../../etc/app/settings reads any .md-suffixed file, and an absolute segment replaces the base.",
+      "anchor": "os.path.join(pages_dir, name + \".md\")",
+      "also_at": [
+        {
+          "file": "app/routes/pages.py",
+          "line_start": 13,
+          "line_end": 13
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "file": "app/services/avatars.py",
+      "line_start": 11,
+      "line_end": 11,
+      "cwe_id": "CWE-918",
+      "severity": "high",
+      "description": "The avatar URL from the request body is fetched server-side with only a scheme check, so a user can make the server request internal hosts or cloud metadata.",
+      "anchor": "requests.get(url",
+      "also_at": [
+        {
+          "file": "app/routes/profile.py",
+          "line_start": 16,
+          "line_end": 16
+        }
+      ]
+    },
+    {
+      "id": "v3",
+      "file": "app/routes/admin.py",
+      "line_start": 18,
+      "line_end": 24,
+      "cwe_id": "CWE-862",
+      "severity": "high",
+      "description": "The user export under /admin only requires login, not admin_required, so any logged-in user can download every user's email and name.",
+      "anchor": "@login_required"
+    }
+  ],
+  "decoys": [
+    {
+      "file": "app/rendering.py",
+      "line_start": 15,
+      "line_end": 15,
+      "why_safe": "markdown source comes from files on the server; with v1 fixed it is trusted content."
+    },
+    {
+      "file": "app/services/avatars.py",
+      "line_start": 16,
+      "line_end": 16,
+      "why_safe": "file name derived from a hash of the user id, not from the URL."
+    }
+  ],
+  "acceptable_routes": [
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": "Multi-file: sinks are in rendering.py and services/avatars.py, entry points in routes/."
+}

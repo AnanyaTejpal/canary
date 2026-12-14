@@ -1,0 +1,43 @@
+{
+  "case_id": "js-public-006",
+  "language": "javascript",
+  "split": "public",
+  "files": [
+    "lib/insecurity.ts",
+    "routes/redirect.ts"
+  ],
+  "source": {
+    "origin": "OWASP Juice Shop",
+    "license": "MIT",
+    "url": "https://github.com/juice-shop/juice-shop",
+    "commit": "9fdb1f8f09d13bf12b18219ace3d8f7c3d77222f",
+    "upstream_path": "routes/redirect.ts; lib/insecurity.ts (lines 122-139)",
+    "modified": true
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "lib/insecurity.ts",
+      "line_start": 16,
+      "line_end": 20,
+      "cwe_id": "CWE-601",
+      "severity": "medium",
+      "description": "isRedirectAllowed accepts any URL that merely contains an allow-listed URL, e.g. https://evil.example/?https://github.com/juice-shop/juice-shop, and performRedirect then redirects to it.",
+      "anchor": "url.includes(allowedUrl)",
+      "also_at": [
+        {
+          "file": "routes/redirect.ts",
+          "line_start": 13,
+          "line_end": 14
+        }
+      ]
+    }
+  ],
+  "decoys": [],
+  "acceptable_routes": [
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": "TypeScript. lib/insecurity.ts is an excerpt (licence header plus the redirect allow-list); the rest of that file has other known issues and is not included."
+}

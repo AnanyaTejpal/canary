@@ -1,0 +1,47 @@
+{
+  "case_id": "js-seed-004",
+  "language": "javascript",
+  "split": "seeded",
+  "files": [
+    "services/thumbnails.js"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "services/thumbnails.js",
+      "line_start": 22,
+      "line_end": 22,
+      "cwe_id": "CWE-78",
+      "severity": "critical",
+      "description": "The uploaded file name from the request body is placed inside a shell command string run by exec; basename does not remove quotes or $(...), so the name can break out of the double quotes.",
+      "anchor": "execAsync(`convert",
+      "also_at": [
+        {
+          "file": "services/thumbnails.js",
+          "line_start": 28,
+          "line_end": 28
+        }
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "file": "services/thumbnails.js",
+      "line_start": 13,
+      "line_end": 13,
+      "why_safe": "execFile with an argument array, no shell."
+    }
+  ],
+  "acceptable_routes": [
+    "web_handler",
+    "utility"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

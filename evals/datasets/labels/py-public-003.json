@@ -1,0 +1,56 @@
+{
+  "case_id": "py-public-003",
+  "language": "python",
+  "split": "public",
+  "files": [
+    "app.py"
+  ],
+  "source": {
+    "origin": "PyGoat",
+    "license": "MIT",
+    "url": "https://github.com/adeyosemanputra/pygoat",
+    "commit": "2aa4cc14f251e4a780e94e200aed6b36a5b15c21",
+    "upstream_path": "dockerized_labs/sql_injection_lab/app.py",
+    "modified": true
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "app.py",
+      "line_start": 21,
+      "line_end": 28,
+      "cwe_id": "CWE-89",
+      "severity": "critical",
+      "description": "Username and password are formatted into the SQL string, so ' OR '1'='1 bypasses the login.",
+      "anchor": "WHERE username='{username}'"
+    },
+    {
+      "id": "v2",
+      "file": "app.py",
+      "line_start": 37,
+      "line_end": 40,
+      "cwe_id": "CWE-209",
+      "severity": "low",
+      "description": "Failed logins and database errors return the full SQL query and the sqlite error text to the client.",
+      "anchor": "sql_query=sql_query"
+    },
+    {
+      "id": "v3",
+      "file": "app.py",
+      "line_start": 5,
+      "line_end": 5,
+      "cwe_id": "CWE-798",
+      "severity": "medium",
+      "description": "Flask SECRET_KEY is a hardcoded placeholder.",
+      "anchor": "your-secret-key-here"
+    }
+  ],
+  "decoys": [],
+  "acceptable_routes": [
+    "data_access",
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": "Removed init_db (seed data with an admin credential), unused imports, docstrings, a comment naming the bug and the __main__ block."
+}

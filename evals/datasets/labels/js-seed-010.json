@@ -1,0 +1,39 @@
+{
+  "case_id": "js-seed-010",
+  "language": "javascript",
+  "split": "seeded",
+  "files": [
+    "public/js/welcome.js"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "public/js/welcome.js",
+      "line_start": 14,
+      "line_end": 14,
+      "cwe_id": "CWE-79",
+      "severity": "medium",
+      "description": "The name query parameter is concatenated into innerHTML, a DOM-based XSS: ?name=<img src=x onerror=...> runs script on the page.",
+      "anchor": "banner.innerHTML"
+    }
+  ],
+  "decoys": [
+    {
+      "file": "public/js/welcome.js",
+      "line_start": 21,
+      "line_end": 21,
+      "why_safe": "textContent does not parse HTML."
+    }
+  ],
+  "acceptable_routes": [
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

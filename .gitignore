@@ -238,3 +238,5 @@ traces/*
 !traces/.gitkeep
 # The upstream Python template ignores lib/; dataset cases legitimately use lib/ folders.
 !evals/datasets/code/*/lib/
+# Eval traces are large and reproducible from records; records.jsonl and RESULTS.md are committed.
+evals/results/*/traces/

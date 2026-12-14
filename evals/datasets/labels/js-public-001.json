@@ -1,0 +1,35 @@
+{
+  "case_id": "js-public-001",
+  "language": "javascript",
+  "split": "public",
+  "files": [
+    "app/routes/contributions.js"
+  ],
+  "source": {
+    "origin": "OWASP NodeGoat",
+    "license": "Apache-2.0",
+    "url": "https://github.com/OWASP/NodeGoat",
+    "commit": "c5cb68a7084e4ae7dcc60e6a98768720a81841e8",
+    "upstream_path": "app/routes/contributions.js",
+    "modified": true
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "app/routes/contributions.js",
+      "line_start": 30,
+      "line_end": 32,
+      "cwe_id": "CWE-95",
+      "severity": "critical",
+      "description": "Three form fields are passed to eval(), so a request body runs arbitrary JavaScript on the server.",
+      "anchor": "eval(req.body.preTax)"
+    }
+  ],
+  "decoys": [],
+  "acceptable_routes": [
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": "Removed upstream comments that named the bug and the commented-out fix."
+}

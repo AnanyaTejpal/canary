@@ -106,14 +106,30 @@ write why in `notes`.
    unlabeled real bugs (those apps are full of them). Prefer small excerpts
    where you can verify *every* bug.
 
-## 7. Targets for Part 7 (current: 10 cases)
+## 7. Dataset as of Part 7
 
-| Split | Python | JavaScript | Total |
+| Kind | Python | JavaScript/TS | Total |
 |---|---|---|---|
-| seeded | 14 | 14 | 28 |
-| public | 6 | 6 | 12 |
+| seeded (single file) | 14 | 14 | 28 |
+| public (excerpts) | 6 | 6 | 12 |
 | clean | 8 | 8 | 16 |
 | multi-file mini-repos | 2 | 2 | 4 |
-| **total** | | | **60** |
+| **total** | 30 | 30 | **60** (67 labeled vulnerabilities) |
 
-The current set leans towards Python (7 vs 3). JavaScript needs catching up.
+A test (`test_dataset_composition_meets_part7_targets`) keeps the two languages
+balanced in every kind, and checks that each public source has its licence text in
+`evals/datasets/licenses/`.
+
+**Review status.** 48 of the 60 cases were added in Part 7 and carry
+`"labeled_by": "draft (needs review)"`. Until a person has read the code
+*without* the label and agreed with it (step 6.3), treat the numbers they
+produce as provisional. Reviewing them, at least a blind 15-case subset, is the
+highest-value hour left in this project.
+
+**Known limits of the public excerpts** (also in each label's `notes`):
+`js-public-004` calls an MD5 helper defined outside the excerpt;
+`py-public-003` compares passwords in plaintext in SQL; `py-public-005`
+compares hashes with `==`. These are real issues that are not labeled, because
+the excerpt doesn't show enough to label them precisely, or because no CWE group
+covers them. A reviewer who reports them is scored with a false positive, and
+adjudication should note that.

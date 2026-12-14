@@ -1,0 +1,41 @@
+{
+  "case_id": "js-clean-003",
+  "language": "javascript",
+  "split": "clean",
+  "files": [
+    "services/files.js"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [],
+  "decoys": [
+    {
+      "file": "services/files.js",
+      "line_start": 12,
+      "line_end": 14,
+      "why_safe": "resolved path must equal the base or start with base + separator."
+    },
+    {
+      "file": "services/files.js",
+      "line_start": 26,
+      "line_end": 26,
+      "why_safe": "execFile with an argument array; no shell."
+    },
+    {
+      "file": "services/files.js",
+      "line_start": 27,
+      "line_end": 27,
+      "why_safe": "regex runs on tool output, is anchored and linear."
+    }
+  ],
+  "acceptable_routes": [
+    "utility",
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

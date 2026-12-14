@@ -1,0 +1,40 @@
+{
+  "case_id": "py-clean-002",
+  "language": "python",
+  "split": "clean",
+  "files": [
+    "reports/queries.py"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [],
+  "decoys": [
+    {
+      "file": "reports/queries.py",
+      "line_start": 15,
+      "line_end": 22,
+      "why_safe": "ORDER BY column and direction come from fixed allow-list dicts; values are bound parameters."
+    },
+    {
+      "file": "reports/queries.py",
+      "line_start": 27,
+      "line_end": 30,
+      "why_safe": "LIKE wildcards are escaped and the pattern is a bound parameter."
+    },
+    {
+      "file": "reports/queries.py",
+      "line_start": 36,
+      "line_end": 36,
+      "why_safe": "table names come from a constant tuple, not input."
+    }
+  ],
+  "acceptable_routes": [
+    "data_access"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

@@ -1,0 +1,45 @@
+{
+  "case_id": "js-public-003",
+  "language": "javascript",
+  "split": "public",
+  "files": [
+    "app/routes/research.js"
+  ],
+  "source": {
+    "origin": "OWASP NodeGoat",
+    "license": "Apache-2.0",
+    "url": "https://github.com/OWASP/NodeGoat",
+    "commit": "c5cb68a7084e4ae7dcc60e6a98768720a81841e8",
+    "upstream_path": "app/routes/research.js",
+    "modified": true
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "app/routes/research.js",
+      "line_start": 14,
+      "line_end": 16,
+      "cwe_id": "CWE-918",
+      "severity": "high",
+      "description": "Both the base URL and the symbol come from the query string and are fetched server-side.",
+      "anchor": "needle.get(url"
+    },
+    {
+      "id": "v2",
+      "file": "app/routes/research.js",
+      "line_start": 24,
+      "line_end": 25,
+      "cwe_id": "CWE-79",
+      "severity": "medium",
+      "description": "The fetched body is written back as text/html on the app's origin, so an attacker-chosen URL serves script to the victim.",
+      "anchor": "res.write(body)"
+    }
+  ],
+  "decoys": [],
+  "acceptable_routes": [
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": "Unmodified apart from formatting of blank lines."
+}

@@ -148,3 +148,21 @@ def test_anchor_drift_caught(tmp_dataset: Path) -> None:
     f.write_text("# header added later\n" + f.read_text())  # shifts every line by one
     errors = validate_dataset(tmp_dataset, CWE_GROUPS_PATH)
     assert any("anchor" in e for e in errors)
+
+
+def test_dataset_composition_meets_part7_targets() -> None:
+    from collections import Counter
+
+    from secure_review.evaluation.dataset import DATASET_DIR, load_cases
+
+    cases = load_cases()
+    assert len(cases) >= 60
+    kinds = Counter(("repo" if "-repo-" in c.case_id else c.label.split.value, c.label.language.value) for c in cases)
+    for kind in ("seeded", "public", "clean", "repo"):
+        assert kinds[(kind, "python")] == kinds[(kind, "javascript")], f"{kind} split is unbalanced: {kinds}"
+    licences = {p.name for p in (DATASET_DIR / "licenses").iterdir()}
+    for c in cases:
+        if c.label.split.value == "public":
+            assert c.label.source.modified or c.label.notes.startswith("Unmodified")
+            slug = c.label.source.url.rstrip("/").split("/")[-1]
+            assert f"{slug}-LICENSE" in licences, f"missing licence text for {slug}"

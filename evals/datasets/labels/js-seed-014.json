@@ -1,0 +1,53 @@
+{
+  "case_id": "js-seed-014",
+  "language": "javascript",
+  "split": "seeded",
+  "files": [
+    "routes/pricing.js"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [
+    {
+      "id": "v1",
+      "file": "routes/pricing.js",
+      "line_start": 10,
+      "line_end": 10,
+      "cwe_id": "CWE-94",
+      "severity": "critical",
+      "description": "The client-supplied formula becomes the body of new Function and runs on the server; a 200-character limit still allows process.mainModule.require('child_process').",
+      "anchor": "new Function(...VARIABLES",
+      "also_at": [
+        {
+          "file": "routes/pricing.js",
+          "line_start": 21,
+          "line_end": 21
+        }
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "file": "routes/pricing.js",
+      "line_start": 9,
+      "line_end": 9,
+      "why_safe": "values are coerced to numbers before use."
+    },
+    {
+      "file": "routes/pricing.js",
+      "line_start": 25,
+      "line_end": 25,
+      "why_safe": "JSON.parse does not execute code."
+    }
+  ],
+  "acceptable_routes": [
+    "web_handler",
+    "utility"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

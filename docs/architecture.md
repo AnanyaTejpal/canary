@@ -265,3 +265,28 @@ the multi-file cases, where following input across files matters. On the
 single-file seeded cases I expect it to tie the baseline at several times the
 price. Part 7 will show whether that holds.
 
+
+## Part 7: evaluation harness
+
+```
+evals/run_evals.py ─► evaluation/cli.py ─► estimate.py   (dry run: call plans or calibrated tokens)
+                                       └─► runner.py     (patterns × cases × runs, one BudgetGuard)
+                                             └─ per review: own Tracer → Report → match_findings → record
+evals/report.py   ─► evaluation/report.py (records → tables, paired bootstrap vs baseline, README block)
+```
+
+* `runner.PATTERNS` is the single registry the eval, the estimator and the
+  tests share. Adding a pattern means one entry there and one call plan in
+  `estimate.PLANS`.
+* Each review gets its own `Tracer`, so token usage and cost are attributable
+  to exactly one pattern on one case. All reviews share one `BudgetGuard`, so
+  `--budget` caps the whole eval.
+* Records are the source of truth. Tables, `summary.json` and the README block
+  are all derived from them, and can be rebuilt without spending anything.
+* `baseline_gated` exists only in the runner (it is an ablation, not a
+  pattern): baseline + `gate_findings` with the same settings the multi-step
+  patterns use.
+
+Results are written per eval to `evals/results/<id>/`. `records.jsonl`,
+`manifest.json`, `RESULTS.md` and `summary.json` are committed so every README
+number can be traced to raw records; traces are git-ignored.

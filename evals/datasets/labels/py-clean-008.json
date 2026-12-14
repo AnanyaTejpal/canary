@@ -1,0 +1,41 @@
+{
+  "case_id": "py-clean-008",
+  "language": "python",
+  "split": "clean",
+  "files": [
+    "billing/views.py"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [],
+  "decoys": [
+    {
+      "file": "billing/views.py",
+      "line_start": 13,
+      "line_end": 13,
+      "why_safe": "explicit field list; account and other fields cannot be set from the form."
+    },
+    {
+      "file": "billing/views.py",
+      "line_start": 18,
+      "line_end": 18,
+      "why_safe": "invoice lookup scoped to the user's account."
+    },
+    {
+      "file": "billing/views.py",
+      "line_start": 27,
+      "line_end": 27,
+      "why_safe": "Django's CSRF middleware applies (no csrf_exempt), and the form validates input."
+    }
+  ],
+  "acceptable_routes": [
+    "web_handler",
+    "data_access"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}

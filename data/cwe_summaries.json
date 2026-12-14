@@ -92,6 +92,20 @@
       "safe_patterns": "ast.literal_eval or JSON.parse for data.",
       "group": "code_injection"
     },
+    "CWE-200": {
+      "name": "Exposure of sensitive information",
+      "summary": "The response or output includes data the caller should not see, such as password hashes, tokens or other users' personal data.",
+      "typical_sinks": "returning a whole user row/document in JSON, serializers with fields='__all__', res.json(user)",
+      "safe_patterns": "serialize an explicit allow-list of fields.",
+      "group": "info_exposure"
+    },
+    "CWE-209": {
+      "name": "Sensitive information in error messages",
+      "summary": "Errors shown to the client include stack traces, SQL, file paths or secrets that help an attacker.",
+      "typical_sinks": "return str(exc) to the client, res.status(500).send(err.stack), DEBUG=True in production",
+      "safe_patterns": "log details server-side; return a generic message with a correlation id.",
+      "group": "info_exposure"
+    },
     "CWE-259": {
       "name": "Hardcoded password",
       "summary": "A password is embedded in source code.",
@@ -105,6 +119,20 @@
       "typical_sinks": "route handlers without role checks",
       "safe_patterns": "central authorization middleware applied consistently.",
       "group": "missing_authz"
+    },
+    "CWE-287": {
+      "name": "Improper authentication",
+      "summary": "The code accepts a claim of identity without proving it, for example trusting a header, a cookie value or a flag the client controls.",
+      "typical_sinks": "if req.headers['x-user'] ..., trusting a client-set role cookie, comparing a password with ==, skipping a check on one code path",
+      "safe_patterns": "derive identity only from a verified session or token; one shared authentication middleware.",
+      "group": "broken_authn"
+    },
+    "CWE-295": {
+      "name": "Improper certificate validation",
+      "summary": "TLS certificate checks are turned off, so anyone on the network path can impersonate the server and read or change the traffic.",
+      "typical_sinks": "requests.get(..., verify=False), ssl._create_unverified_context(), rejectUnauthorized: false, NODE_TLS_REJECT_UNAUTHORIZED=0",
+      "safe_patterns": "keep verification on; pin a CA bundle if a private CA is needed.",
+      "group": "tls_verification"
     },
     "CWE-306": {
       "name": "Missing authentication for critical function",
@@ -155,12 +183,40 @@
       "safe_patterns": "secrets.token_urlsafe, crypto.randomBytes.",
       "group": "weak_random"
     },
+    "CWE-345": {
+      "name": "Insufficient verification of data authenticity",
+      "summary": "Data whose origin matters (a token, a signed message, a webhook) is used without checking that it came from the expected party.",
+      "typical_sinks": "jwt.decode without verify, webhook handlers that skip the signature header, trusting unsigned cookies",
+      "safe_patterns": "verify signatures with a pinned algorithm and key before reading claims.",
+      "group": "broken_authn"
+    },
+    "CWE-347": {
+      "name": "Improper verification of cryptographic signature",
+      "summary": "A token or message signature is not checked, checked with an algorithm the attacker chooses (alg=none, HS/RS confusion), or checked after the payload is already trusted.",
+      "typical_sinks": "jwt.decode(token, options={'verify_signature': False}), jwt.decode(token) in node without verify, algorithms taken from the token header",
+      "safe_patterns": "jwt.verify / jwt.decode with an explicit algorithms=[...] list and the server key.",
+      "group": "broken_authn"
+    },
+    "CWE-352": {
+      "name": "Cross-site request forgery",
+      "summary": "A state-changing request authenticated only by cookies has no CSRF token or same-site defence, so another site can make the victim's browser send it.",
+      "typical_sinks": "@csrf_exempt on a POST view, app.post routes with cookie sessions and no csurf/SameSite, GET routes that change state",
+      "safe_patterns": "CSRF tokens on state-changing forms, SameSite=Lax/Strict cookies, never change state on GET.",
+      "group": "csrf"
+    },
     "CWE-502": {
       "name": "Deserialization of untrusted data",
       "summary": "Attacker-controlled bytes are deserialized by a format that can construct arbitrary objects, often leading to code execution.",
       "typical_sinks": "pickle.loads, yaml.load (unsafe loader), marshal, node-serialize",
       "safe_patterns": "JSON or yaml.safe_load; sign data that must round-trip.",
       "group": "deserialization"
+    },
+    "CWE-532": {
+      "name": "Sensitive information in log files",
+      "summary": "Passwords, tokens, card numbers or full request bodies containing them are written to logs.",
+      "typical_sinks": "logger.info(f'login {username} {password}'), console.log(req.body) on auth routes, logging Authorization headers",
+      "safe_patterns": "log identifiers, not secrets; redact known sensitive fields.",
+      "group": "info_exposure"
     },
     "CWE-564": {
       "name": "SQL injection via ORM/Hibernate",
@@ -225,6 +281,13 @@
       "safe_patterns": "derive identity and role server-side.",
       "group": "missing_authz"
     },
+    "CWE-915": {
+      "name": "Mass assignment",
+      "summary": "Request fields are copied wholesale onto a model or object, so a client can set fields it should not control (role, is_admin, owner_id, balance).",
+      "typical_sinks": "Model(**request.json), obj.__dict__.update(data), Object.assign(user, req.body), User.update(req.body)",
+      "safe_patterns": "copy an explicit allow-list of fields.",
+      "group": "mass_assignment"
+    },
     "CWE-916": {
       "name": "Password hash with insufficient computational effort",
       "summary": "Passwords are stored with a fast hash (MD5, SHA-*) or without salt, making offline cracking cheap.",
@@ -245,6 +308,27 @@
       "typical_sinks": "MongoDB find({user: req.body.user}) with objects, $where",
       "safe_patterns": "type-check input; reject operator objects.",
       "group": "sql_injection"
+    },
+    "CWE-1321": {
+      "name": "Prototype pollution",
+      "summary": "A recursive merge or path-based setter writes attacker-chosen keys such as __proto__ or constructor.prototype, changing properties of every object in the process.",
+      "typical_sinks": "custom deepMerge(target, req.body), lodash.set(obj, req.query.path, value), setting obj[key1][key2] from input",
+      "safe_patterns": "skip __proto__/constructor/prototype keys, or use Object.create(null) / Map.",
+      "group": "mass_assignment"
+    },
+    "CWE-1333": {
+      "name": "Inefficient regular expression complexity (ReDoS)",
+      "summary": "A regex with nested or overlapping quantifiers runs on attacker input, and some inputs take exponential time, blocking the event loop or a worker.",
+      "typical_sinks": "new RegExp with (a+)+ or (\\\\w+\\\\s?)*$ shapes applied to req input, re.match with nested quantifiers",
+      "safe_patterns": "rewrite the pattern without nested quantifiers, bound input length, or use a linear-time engine (re2).",
+      "group": "redos"
+    },
+    "CWE-1336": {
+      "name": "Server-side template injection",
+      "summary": "User input is used as (part of) a template that a server-side engine renders, so template syntax in the input runs with the engine's power, often reaching code execution.",
+      "typical_sinks": "render_template_string(user), Jinja2 Template(user).render(), ejs.render(userTemplate), pug.compile(user)",
+      "safe_patterns": "pass user input only as template variables; never as template source.",
+      "group": "code_injection"
     }
   }
 }

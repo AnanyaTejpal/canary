@@ -1,0 +1,46 @@
+{
+  "case_id": "js-clean-005",
+  "language": "javascript",
+  "split": "clean",
+  "files": [
+    "routes/profile.js"
+  ],
+  "source": {
+    "origin": "original",
+    "license": "MIT",
+    "modified": false
+  },
+  "vulnerabilities": [],
+  "decoys": [
+    {
+      "file": "routes/profile.js",
+      "line_start": 14,
+      "line_end": 14,
+      "why_safe": "EJS view renders values with <%= %>, which escapes HTML."
+    },
+    {
+      "file": "routes/profile.js",
+      "line_start": 26,
+      "line_end": 26,
+      "why_safe": "initials are reduced to at most two alphanumeric characters before being placed in the SVG."
+    },
+    {
+      "file": "routes/profile.js",
+      "line_start": 28,
+      "line_end": 28,
+      "why_safe": "initials are reduced to at most two alphanumeric characters before being placed in the SVG."
+    },
+    {
+      "file": "routes/profile.js",
+      "line_start": 34,
+      "line_end": 34,
+      "why_safe": "generic error to the client; details only in the server log."
+    }
+  ],
+  "acceptable_routes": [
+    "web_handler"
+  ],
+  "labeled_by": "draft (needs review)",
+  "reviewed_by": null,
+  "notes": ""
+}
